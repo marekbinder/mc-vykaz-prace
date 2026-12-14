@@ -80,7 +80,8 @@
     });
   });
 
-  const CHEVRON = '<svg class="gs-chevron" width="10" height="6" viewBox="0 0 10 6" fill="none" aria-hidden="true"><path d="M1 1l4 4 4-4" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/></svg>';
+  // chevron.up.chevron.down – indikátor pop-up tlačítka (macOS)
+  const CHEVRON = '<svg class="gs-chevron" width="8" height="12" viewBox="0 0 8 12" fill="none" aria-hidden="true"><path d="M1.25 4.25L4 1.5l2.75 2.75M1.25 7.75L4 10.5l2.75-2.75" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/></svg>';
   const CHECK = '<svg class="gs-check" width="14" height="14" viewBox="0 0 16 16" fill="none" aria-hidden="true"><path d="M3.5 8.5l3 3 6-7" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg>';
 
   function statusTone(text) {
@@ -158,8 +159,8 @@
       it.setAttribute('role', 'option');
       it.dataset.index = i;
       const tone = isStatus ? statusTone(o.text) : '';
-      it.innerHTML = (tone ? `<span class="gs-dot tone-${tone}"></span>` : '') +
-        `<span class="gs-text"></span>` + CHECK;
+      it.innerHTML = CHECK + (tone ? `<span class="gs-dot tone-${tone}"></span>` : '') +
+        `<span class="gs-text"></span>`;
       it.querySelector('.gs-text').textContent = o.text;
       it.addEventListener('mousemove', () => setActive(i));
       it.addEventListener('click', (e) => { e.stopPropagation(); choose(i); });
@@ -312,6 +313,13 @@
   });
 
   /* =========================================================
+     SCROLL EDGE EFFECT – rozmazání obsahu pod toolbarem jen při scrollu
+     ========================================================= */
+  const onScroll = () => root.classList.toggle('is-scrolled', window.scrollY > 4);
+  window.addEventListener('scroll', onScroll, { passive: true });
+  onScroll();
+
+  /* =========================================================
      ZAROVNÁNÍ SOUČTŮ V PATIČCE POD SLOUPCE DNŮ
      ========================================================= */
   function alignFooterBubbles() {
@@ -353,6 +361,7 @@
     $('#modalUserEmail').textContent = email;
     const displayName = (typeof nameFromEmail === 'function') ? nameFromEmail(email) : email.split('@')[0];
     $('#userDisplayName').value = displayName;
+    $('#userDisplayNameText').textContent = displayName;
     $('#modalUserAvatar').textContent = initialsOf(displayName || email);
     $('#userNewPass1').value = '';
     $('#userNewPass2').value = '';

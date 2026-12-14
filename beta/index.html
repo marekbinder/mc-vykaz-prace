@@ -1,0 +1,378 @@
+<!doctype html>
+<html lang="cs">
+<head>
+  <meta charset="utf-8"/>
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover"/>
+  <meta name="theme-color" content="#eef1f7"/>
+  <title>Výkaz práce</title>
+  <script>
+    // stav sidebaru nastavit ještě před vykreslením (žádné probliknutí)
+    try { if (localStorage.getItem('vp.sidebarCollapsed') === '1') document.documentElement.classList.add('sb-collapsed'); } catch (e) {}
+  </script>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="style.css"/>
+
+  <script src="https://cdn.jsdelivr.net/npm/dayjs@1/dayjs.min.js"></script>
+  <script src="https://cdn.jsdelivr.net/npm/exceljs@4.4.0/dist/exceljs.min.js"></script>
+  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.min.js"></script>
+</head>
+<body>
+
+<!-- pozadí pro skleněný efekt -->
+<div class="bg-scene" aria-hidden="true">
+  <span class="blob b1"></span><span class="blob b2"></span><span class="blob b3"></span><span class="blob b4"></span>
+</div>
+
+<!-- AUTH PANEL -->
+<div id="authPanel" style="display:none;">
+  <div class="auth-card">
+    <div class="auth-logo">
+      <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 93.95 22.68" style="width:120px;height:auto;">
+        <defs><style>.cls-1{fill:#fff}.cls-2{fill:#fff}.cls-3{fill:#ff4455}</style></defs>
+        <g><g><g>
+          <path class="cls-1" d="M43.31,22.57c-.07,0-.14-.01-.2-.03-.34-.11-.52-.48-.4-.82l1.32-3.94c.09-.26.33-.44.61-.44s.52.18.61.44l.69,2.11.7-2.11c.09-.26.33-.44.61-.44s.52.18.61.44h0s1.3,3.95,1.3,3.95c.11.34-.07.7-.41.81-.07.02-.13.03-.2.03-.28,0-.52-.18-.61-.44l-.69-2.11-.71,2.11c-.09.26-.33.44-.61.44s-.52-.18-.61-.44l-.69-2.11-.7,2.11c-.05.16-.17.3-.32.37-.09.04-.19.07-.29.07Z"/>
+          <path class="cls-1" d="M51.51,18.69c-1.29,0-2.04.91-2.04,1.92,0,1.05.79,1.91,2.14,1.91.47,0,.96-.1,1.38-.38.22-.15.23-.37.08-.55l-.1-.13c-.14-.18-.32-.2-.53-.09-.26.14-.52.18-.73.18-.67,0-1.05-.39-1.04-.71h2.44c.24,0,.4-.08.39-.3-.02-1.17-.88-1.84-1.98-1.85ZM50.68,20.2c.07-.42.46-.59.83-.59s.76.17.81.6h-1.64Z"/>
+          <path class="cls-1" d="M57.69,17.35h-.51c-.25,0-.38.13-.38.38v1.55c-.24-.38-.64-.57-1.11-.58-1.01,0-1.76.82-1.76,1.91s.74,1.92,1.75,1.92c.47,0,.88-.2,1.11-.56v.11c0,.25.13.38.38.38h.51c.25,0,.38-.13.38-.38v-4.35c.01-.25-.12-.38-.37-.38ZM55.99,21.55c-.49,0-.8-.41-.8-.93,0-.52.31-.93.8-.92s.81.41.81.93c0,.52-.32.93-.82.92Z"/>
+          <rect class="cls-1" x="57.75" y="20" width="3.68" height="1.27" rx=".38" ry=".38" transform="translate(38.77 80.16) rotate(-89.83)"/>
+          <path class="cls-1" d="M59.6,17.25c-.48,0-.73.27-.73.61,0,.35.27.61.73.61s.74-.26.74-.61-.25-.61-.73-.61Z"/>
+          <path class="cls-1" d="M64.65,18.81h-.51c-.25,0-.38.13-.38.38v.11c-.23-.38-.63-.57-1.12-.58-1,0-1.75.82-1.75,1.91,0,1.1.74,1.92,1.74,1.92.48,0,.88-.2,1.12-.56v.11c0,.25.13.38.38.38h.51c.25,0,.38-.13.38-.38v-2.91c0-.25-.12-.38-.37-.38ZM62.96,21.57c-.5,0-.8-.41-.8-.93,0-.52.3-.93.8-.92s.81.41.8.93-.31.93-.81.92Z"/>
+          <path class="cls-1" d="M74.17,18.76c-1.21,0-2.08.85-2.09,1.91s.86,1.92,2.07,1.92,2.08-.85,2.09-1.91-.86-1.92-2.07-1.92ZM74.16,21.59c-.51,0-.88-.4-.88-.92s.38-.9.89-.9.89.38.89.91-.38.91-.89.91Z"/>
+          <path class="cls-1" d="M79.24,18.78c-.52,0-.88.22-1.07.6v-.14c0-.25-.13-.38-.38-.38h-.51c-.25,0-.38.13-.38.38v2.91c0,.25.12.38.37.38h.51c.25,0,.38-.13.38-.38v-1.56c0-.49.23-.8.61-.8s.5.32.5.72v1.65c0,.25.13.38.38.38h.51c.25,0,.38-.13.38-.38v-1.75c0-.74-.24-1.62-1.3-1.62Z"/>
+          <path class="cls-1" d="M83.13,20.31l-.44-.17c-.18-.06-.29-.12-.29-.25s.11-.24.31-.24c.11,0,.22.03.3.11.15.12.25.19.46.14l.23-.06c.25-.07.38-.27.21-.5-.28-.39-.71-.54-1.19-.54-.82,0-1.43.47-1.43,1.18,0,.74.8,1,1.09,1.1l.43.16c.23.08.3.15.3.26,0,.16-.16.25-.41.25-.2,0-.37-.06-.49-.17-.17-.16-.25-.27-.47-.22l-.25.06c-.25.06-.38.23-.27.47.25.51.78.76,1.48.76.82,0,1.54-.37,1.54-1.16,0-.48-.32-.88-1.09-1.15Z"/>
+          <path class="cls-1" d="M88.09,18.88h-.51c-.25,0-.38.13-.38.38v1.56c0,.49-.23.81-.61.8s-.51-.33-.51-.72v-1.65c0-.25-.13-.38-.38-.38h-.51c-.25,0-.38.13-.38.38v1.75c0,.74.24,1.62,1.3,1.62.52,0,.89-.22,1.08-.59v.13c0,.25.13.38.38.38h.51c.25,0,.38-.13.38-.38v-2.91c0-.25-.12-.38-.37-.38Z"/>
+          <rect class="cls-1" x="87.44" y="19.37" width="5.11" height="1.27" rx=".38" ry=".38" transform="translate(69.72 109.94) rotate(-89.83)"/>
+          <path class="cls-1" d="M93.94,22.16c0-.28.04-.5-.24-.5,0,0-.3,0-.47,0-.13,0-.23-.09-.23-.3v-1.52s.75,0,.75,0c.13,0,.2-.07.2-.2v-.54c0-.13-.07-.2-.2-.2h-.74s0-.67,0-.67c0-.17-.09-.26-.27-.26h-.45c-.16,0-.27.08-.29.24l-.13.69h-.45c-.13,0-.2.07-.2.2v.54c0,.13.07.2.2.2h.33s0,1.5,0,1.5c0,1.05.7,1.32,1.33,1.33.23,0,.62,0,.62,0h0c.27,0,.23-.23.23-.5Z"/>
+          <path class="cls-1" d="M69.62,22.65c-.7,0-1.36-.28-1.85-.77-.49-.5-.76-1.15-.76-1.86s.28-1.36.77-1.85c.5-.49,1.16-.76,1.85-.76s1.36.28,1.85.77c.12.12.19.29.19.46s-.07.34-.19.46c-.26.25-.67.25-.92,0-.25-.25-.58-.39-.93-.39s-.68.13-.93.38c-.25.25-.39.58-.39.93,0,.35.13.68.38.93.25.25.58.39.93.39s.68-.13.93-.38c.12-.12.29-.18.46-.18s.34.07.46.19c.12.12.19.29.19.46s-.07.34-.19.46c-.5.49-1.16.76-1.86.76Z"/>
+        </g><g>
+          <path class="cls-3" d="M33.31,0c-2.74,0-4.96,2.22-4.96,4.96s2.22,4.96,4.96,4.96,4.96-2.22,4.96-4.96-2.22-4.96-4.96-4.96ZM32.33,5.93c.52.52,1.43.52,1.95,0,.29-.29.77-.29,1.06,0,.29.29.29.77,0,1.06-.54.54-1.27.84-2.03.84s-1.49-.3-2.03-.84c-1.12-1.12-1.12-2.95,0-4.07,1.12-1.12,2.95-1.12,4.07,0,.29.29.29.77,0,1.06-.29.29-.77.29-1.06,0-.54-.54-1.41-.54-1.95,0-.54.54-.54,1.41,0,1.95Z"/>
+          <path class="cls-2" d="M25.78,22.68c-1.07,0-2.07-.68-2.43-1.76l-3.38-10.19-3.38,10.19c-.35,1.05-1.33,1.76-2.43,1.76s-2.08-.71-2.43-1.76l-3.38-10.19-3.38,10.19c-.45,1.35-1.9,2.08-3.24,1.63-1.34-.45-2.07-1.91-1.62-3.26L5.94,1.76C6.29.71,7.26,0,8.37,0s2.08.71,2.43,1.76l3.38,10.19,3.38-10.19C17.9.71,18.88,0,19.98,0h0c1.1,0,2.08.71,2.43,1.76l5.81,17.52c.45,1.35-.28,2.81-1.62,3.26-.27.09-.54.13-.81.13Z"/>
+        </g></g></g>
+      </svg>
+    </div>
+    <h2 class="auth-title">Přihlášení</h2>
+    <p class="auth-sub">Výkaz práce</p>
+    <div class="auth-fields">
+      <input id="authEmail" type="email" placeholder="E-mail" class="auth-input">
+      <input id="authPassword" type="password" placeholder="Heslo" class="auth-input">
+      <button id="authSignIn" class="auth-btn-primary">Přihlásit</button>
+      <button id="authSignUp" class="auth-btn-secondary">Vytvořit účet</button>
+    </div>
+    <p id="authMsg" class="auth-msg" style="display:none;"></p>
+  </div>
+</div>
+
+<!-- ============ SIDEBAR ============ -->
+<aside id="sidebar" class="sidebar glass" aria-label="Navigace">
+  <div class="sb-head">
+    <a class="sb-logo" href="#" aria-label="Výkaz práce">
+      <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 93.95 22.68" class="sb-logo-full" aria-label="Media Consult">
+        <defs><style>.tl1{fill:#0f1d1f}.tl2{fill:#1d1d1b}.tl3{fill:#cd1626}</style></defs>
+        <g><g><g>
+          <path class="tl1" d="M43.31,22.57c-.07,0-.14-.01-.2-.03-.34-.11-.52-.48-.4-.82l1.32-3.94c.09-.26.33-.44.61-.44s.52.18.61.44l.69,2.11.7-2.11c.09-.26.33-.44.61-.44s.52.18.61.44h0s1.3,3.95,1.3,3.95c.11.34-.07.7-.41.81-.07.02-.13.03-.2.03-.28,0-.52-.18-.61-.44l-.69-2.11-.71,2.11c-.09.26-.33.44-.61.44s-.52-.18-.61-.44l-.69-2.11-.7,2.11c-.05.16-.17.3-.32.37-.09.04-.19.07-.29.07Z"/>
+          <path class="tl1" d="M51.51,18.69c-1.29,0-2.04.91-2.04,1.92,0,1.05.79,1.91,2.14,1.91.47,0,.96-.1,1.38-.38.22-.15.23-.37.08-.55l-.1-.13c-.14-.18-.32-.2-.53-.09-.26.14-.52.18-.73.18-.67,0-1.05-.39-1.04-.71h2.44c.24,0,.4-.08.39-.3-.02-1.17-.88-1.84-1.98-1.85ZM50.68,20.2c.07-.42.46-.59.83-.59s.76.17.81.6h-1.64Z"/>
+          <path class="tl1" d="M57.69,17.35h-.51c-.25,0-.38.13-.38.38v1.55c-.24-.38-.64-.57-1.11-.58-1.01,0-1.76.82-1.76,1.91s.74,1.92,1.75,1.92c.47,0,.88-.2,1.11-.56v.11c0,.25.13.38.38.38h.51c.25,0,.38-.13.38-.38v-4.35c.01-.25-.12-.38-.37-.38ZM55.99,21.55c-.49,0-.8-.41-.8-.93,0-.52.31-.93.8-.92s.81.41.81.93c0,.52-.32.93-.82.92Z"/>
+          <rect class="tl1" x="57.75" y="20" width="3.68" height="1.27" rx=".38" ry=".38" transform="translate(38.77 80.16) rotate(-89.83)"/>
+          <path class="tl1" d="M59.6,17.25c-.48,0-.73.27-.73.61,0,.35.27.61.73.61s.74-.26.74-.61-.25-.61-.73-.61Z"/>
+          <path class="tl1" d="M64.65,18.81h-.51c-.25,0-.38.13-.38.38v.11c-.23-.38-.63-.57-1.12-.58-1,0-1.75.82-1.75,1.91,0,1.1.74,1.92,1.74,1.92.48,0,.88-.2,1.12-.56v.11c0,.25.13.38.38.38h.51c.25,0,.38-.13.38-.38v-2.91c0-.25-.12-.38-.37-.38ZM62.96,21.57c-.5,0-.8-.41-.8-.93,0-.52.3-.93.8-.92s.81.41.8.93-.31.93-.81.92Z"/>
+          <path class="tl1" d="M74.17,18.76c-1.21,0-2.08.85-2.09,1.91s.86,1.92,2.07,1.92,2.08-.85,2.09-1.91-.86-1.92-2.07-1.92ZM74.16,21.59c-.51,0-.88-.4-.88-.92s.38-.9.89-.9.89.38.89.91-.38.91-.89.91Z"/>
+          <path class="tl1" d="M79.24,18.78c-.52,0-.88.22-1.07.6v-.14c0-.25-.13-.38-.38-.38h-.51c-.25,0-.38.13-.38.38v2.91c0,.25.12.38.37.38h.51c.25,0,.38-.13.38-.38v-1.56c0-.49.23-.8.61-.8s.5.32.5.72v1.65c0,.25.13.38.38.38h.51c.25,0,.38-.13.38-.38v-1.75c0-.74-.24-1.62-1.3-1.62Z"/>
+          <path class="tl1" d="M83.13,20.31l-.44-.17c-.18-.06-.29-.12-.29-.25s.11-.24.31-.24c.11,0,.22.03.3.11.15.12.25.19.46.14l.23-.06c.25-.07.38-.27.21-.5-.28-.39-.71-.54-1.19-.54-.82,0-1.43.47-1.43,1.18,0,.74.8,1,1.09,1.1l.43.16c.23.08.3.15.3.26,0,.16-.16.25-.41.25-.2,0-.37-.06-.49-.17-.17-.16-.25-.27-.47-.22l-.25.06c-.25.06-.38.23-.27.47.25.51.78.76,1.48.76.82,0,1.54-.37,1.54-1.16,0-.48-.32-.88-1.09-1.15Z"/>
+          <path class="tl1" d="M88.09,18.88h-.51c-.25,0-.38.13-.38.38v1.56c0,.49-.23.81-.61.8s-.51-.33-.51-.72v-1.65c0-.25-.13-.38-.38-.38h-.51c-.25,0-.38.13-.38.38v1.75c0,.74.24,1.62,1.3,1.62.52,0,.89-.22,1.08-.59v.13c0,.25.13.38.38.38h.51c.25,0,.38-.13.38-.38v-2.91c0-.25-.12-.38-.37-.38Z"/>
+          <rect class="tl1" x="87.44" y="19.37" width="5.11" height="1.27" rx=".38" ry=".38" transform="translate(69.72 109.94) rotate(-89.83)"/>
+          <path class="tl1" d="M93.94,22.16c0-.28.04-.5-.24-.5,0,0-.3,0-.47,0-.13,0-.23-.09-.23-.3v-1.52s.75,0,.75,0c.13,0,.2-.07.2-.2v-.54c0-.13-.07-.2-.2-.2h-.74s0-.67,0-.67c0-.17-.09-.26-.27-.26h-.45c-.16,0-.27.08-.29.24l-.13.69h-.45c-.13,0-.2.07-.2.2v.54c0,.13.07.2.2.2h.33s0,1.5,0,1.5c0,1.05.7,1.32,1.33,1.33.23,0,.62,0,.62,0h0c.27,0,.23-.23.23-.5Z"/>
+          <path class="tl1" d="M69.62,22.65c-.7,0-1.36-.28-1.85-.77-.49-.5-.76-1.15-.76-1.86s.28-1.36.77-1.85c.5-.49,1.16-.76,1.85-.76s1.36.28,1.85.77c.12.12.19.29.19.46s-.07.34-.19.46c-.26.25-.67.25-.92,0-.25-.25-.58-.39-.93-.39s-.68.13-.93.38c-.25.25-.39.58-.39.93,0,.35.13.68.38.93.25.25.58.39.93.39s.68-.13.93-.38c.12-.12.29-.18.46-.18s.34.07.46.19c.12.12.19.29.19.46s-.07.34-.19.46c-.5.49-1.16.76-1.86.76Z"/>
+        </g><g>
+          <path class="tl3" d="M33.31,0c-2.74,0-4.96,2.22-4.96,4.96s2.22,4.96,4.96,4.96,4.96-2.22,4.96-4.96-2.22-4.96-4.96-4.96ZM32.33,5.93c.52.52,1.43.52,1.95,0,.29-.29.77-.29,1.06,0,.29.29.29.77,0,1.06-.54.54-1.27.84-2.03.84s-1.49-.3-2.03-.84c-1.12-1.12-1.12-2.95,0-4.07,1.12-1.12,2.95-1.12,4.07,0,.29.29.29.77,0,1.06-.29.29-.77.29-1.06,0-.54-.54-1.41-.54-1.95,0-.54.54-.54,1.41,0,1.95Z"/>
+          <path class="tl2" d="M25.78,22.68c-1.07,0-2.07-.68-2.43-1.76l-3.38-10.19-3.38,10.19c-.35,1.05-1.33,1.76-2.43,1.76s-2.08-.71-2.43-1.76l-3.38-10.19-3.38,10.19c-.45,1.35-1.9,2.08-3.24,1.63-1.34-.45-2.07-1.91-1.62-3.26L5.94,1.76C6.29.71,7.26,0,8.37,0s2.08.71,2.43,1.76l3.38,10.19,3.38-10.19C17.9.71,18.88,0,19.98,0h0c1.1,0,2.08.71,2.43,1.76l5.81,17.52c.45,1.35-.28,2.81-1.62,3.26-.27.09-.54.13-.81.13Z"/>
+        </g></g></g>
+      </svg>
+      <svg xmlns="http://www.w3.org/2000/svg" viewBox="-1 -1 40.3 24.7" class="sb-logo-mark" aria-hidden="true"><path class="tl3" d="M33.31,0c-2.74,0-4.96,2.22-4.96,4.96s2.22,4.96,4.96,4.96,4.96-2.22,4.96-4.96-2.22-4.96-4.96-4.96ZM32.33,5.93c.52.52,1.43.52,1.95,0,.29-.29.77-.29,1.06,0,.29.29.29.77,0,1.06-.54.54-1.27.84-2.03.84s-1.49-.3-2.03-.84c-1.12-1.12-1.12-2.95,0-4.07,1.12-1.12,2.95-1.12,4.07,0,.29.29.29.77,0,1.06-.29.29-.77.29-1.06,0-.54-.54-1.41-.54-1.95,0-.54.54-.54,1.41,0,1.95Z"/><path class="tl2" d="M25.78,22.68c-1.07,0-2.07-.68-2.43-1.76l-3.38-10.19-3.38,10.19c-.35,1.05-1.33,1.76-2.43,1.76s-2.08-.71-2.43-1.76l-3.38-10.19-3.38,10.19c-.45,1.35-1.9,2.08-3.24,1.63-1.34-.45-2.07-1.91-1.62-3.26L5.94,1.76C6.29.71,7.26,0,8.37,0s2.08.71,2.43,1.76l3.38,10.19,3.38-10.19C17.9.71,18.88,0,19.98,0h0c1.1,0,2.08.71,2.43,1.76l5.81,17.52c.45,1.35-.28,2.81-1.62,3.26-.27.09-.54.13-.81.13Z"/></svg>
+    </a>
+    <button id="sbToggle" class="sb-toggle" type="button" aria-label="Sbalit / rozbalit panel" title="Sbalit / rozbalit panel">
+      <svg width="18" height="18" viewBox="0 0 20 20" fill="none"><rect x="2.5" y="3.5" width="15" height="13" rx="3" stroke="currentColor" stroke-width="1.5"/><path d="M7.5 3.5v13" stroke="currentColor" stroke-width="1.5"/></svg>
+    </button>
+  </div>
+
+  <nav class="sb-nav">
+    <p class="sb-section">Práce</p>
+    <button id="navReport" class="sb-item is-active" type="button" data-tip="Výkaz">
+      <svg width="18" height="18" viewBox="0 0 20 20" fill="none"><rect x="3" y="3" width="14" height="14" rx="3.5" stroke="currentColor" stroke-width="1.5"/><path d="M3 8h14M8 8v9" stroke="currentColor" stroke-width="1.5"/></svg>
+      <span class="sb-label">Výkaz</span>
+    </button>
+    <button class="sb-item" type="button" data-open="modalJob" data-tip="Nová zakázka">
+      <svg width="18" height="18" viewBox="0 0 20 20" fill="none"><circle cx="10" cy="10" r="7.25" stroke="currentColor" stroke-width="1.5"/><path d="M10 6.5v7M6.5 10h7" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"/></svg>
+      <span class="sb-label">Nová zakázka</span>
+    </button>
+    <button id="navExport" class="sb-item" type="button" data-tip="Export do Excelu">
+      <svg width="18" height="18" viewBox="0 0 20 20" fill="none"><path d="M10 3v9M6.5 8.5L10 12l3.5-3.5" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/><path d="M4 13v2a2 2 0 002 2h8a2 2 0 002-2v-2" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"/></svg>
+      <span class="sb-label">Export do Excelu</span>
+    </button>
+
+    <p class="sb-section">Správa</p>
+    <button class="sb-item" type="button" data-open="modalClients" data-tip="Klienti">
+      <svg width="18" height="18" viewBox="0 0 20 20" fill="none"><circle cx="7.5" cy="7" r="2.75" stroke="currentColor" stroke-width="1.5"/><path d="M2.5 16c0-2.8 2.2-4.75 5-4.75s5 1.95 5 4.75" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"/><circle cx="14" cy="7.5" r="2.25" stroke="currentColor" stroke-width="1.5"/><path d="M14 11.25c2 0 3.5 1.5 3.5 3.75" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"/></svg>
+      <span class="sb-label">Klienti</span>
+    </button>
+    <button class="sb-item" type="button" data-open="modalClient" data-tip="Přidat klienta">
+      <svg width="18" height="18" viewBox="0 0 20 20" fill="none"><circle cx="8.5" cy="7" r="3" stroke="currentColor" stroke-width="1.5"/><path d="M2.5 16.5c0-3 2.7-5.25 6-5.25 1 0 1.9.2 2.7.55" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"/><path d="M15 12v5M12.5 14.5h5" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"/></svg>
+      <span class="sb-label">Přidat klienta</span>
+    </button>
+  </nav>
+
+  <div class="sb-foot">
+    <button id="btnUserMenu" class="sb-user" type="button" title="Nastavení účtu" data-tip="Nastavení účtu">
+      <span class="avatar" data-user-initials>?</span>
+      <span class="sb-user-text">
+        <span id="userAvatarInitials" class="sb-user-name"></span>
+        <span class="sb-user-email" data-user-email></span>
+      </span>
+      <svg class="sb-user-gear" width="16" height="16" viewBox="0 0 20 20" fill="none"><path d="M10 12.5a2.5 2.5 0 100-5 2.5 2.5 0 000 5z" stroke="currentColor" stroke-width="1.5"/><path d="M16.2 12.3l1 .8-1.6 2.8-1.3-.4a6 6 0 01-1.9 1.1l-.3 1.4H8.9l-.3-1.4a6 6 0 01-1.9-1.1l-1.3.4-1.6-2.8 1-.8a6 6 0 010-2.6l-1-.8 1.6-2.8 1.3.4a6 6 0 011.9-1.1l.3-1.4h3.2l.3 1.4a6 6 0 011.9 1.1l1.3-.4 1.6 2.8-1 .8a6 6 0 010 2.6z" stroke="currentColor" stroke-width="1.3" stroke-linejoin="round"/></svg>
+    </button>
+    <button id="navLogout" class="sb-item sb-item-muted" type="button" data-tip="Odhlásit">
+      <svg width="18" height="18" viewBox="0 0 20 20" fill="none"><path d="M8 3.5H5a1.5 1.5 0 00-1.5 1.5v10A1.5 1.5 0 005 16.5h3M12.5 6.5L16 10l-3.5 3.5M16 10H8" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/></svg>
+      <span class="sb-label">Odhlásit</span>
+    </button>
+  </div>
+</aside>
+<div id="sbScrim" class="sb-scrim" aria-hidden="true"></div>
+
+<!-- ============ OBSAH ============ -->
+<div class="shell">
+
+  <!-- TOOLBAR -->
+  <header class="topbar glass">
+    <div class="topbar-left">
+      <button id="sbMobileBtn" class="icon-btn sb-mobile-btn" type="button" aria-label="Otevřít menu">
+        <svg width="18" height="18" viewBox="0 0 20 20" fill="none"><path d="M3.5 6h13M3.5 10h13M3.5 14h13" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"/></svg>
+      </button>
+      <div class="page-title">
+        <h1>Výkaz práce</h1>
+      </div>
+    </div>
+    <div class="topbar-center">
+      <div class="weeknav segmented">
+        <button id="prevWeek" class="navbtn" title="Předchozí týden" aria-label="Předchozí týden">
+          <svg width="16" height="16" viewBox="0 0 16 16" fill="none"><path d="M10 12L6 8l4-4" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg>
+        </button>
+        <div id="weekRange" class="weekpill" title="Klikni pro export do Excelu">–</div>
+        <button id="nextWeek" class="navbtn" title="Další týden" aria-label="Další týden">
+          <svg width="16" height="16" viewBox="0 0 16 16" fill="none"><path d="M6 4l4 4-4 4" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg>
+        </button>
+      </div>
+    </div>
+    <div class="topbar-right">
+      <button id="btnExport" class="btn btn-glass btn-icon-only-sm" type="button" title="Export do Excelu">
+        <svg width="16" height="16" viewBox="0 0 16 16" fill="none"><path d="M8 2v8M5 7l3 3 3-3" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/><path d="M3 11v2a1 1 0 001 1h8a1 1 0 001-1v-2" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"/></svg>
+        <span class="btn-text">Export</span>
+      </button>
+      <button id="btnAddJob" class="btn btn-primary btn-icon-only-sm" type="button" data-open="modalJob">
+        <svg width="16" height="16" viewBox="0 0 16 16" fill="none"><path d="M8 3v10M3 8h10" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></svg>
+        <span class="btn-text">Nová zakázka</span>
+      </button>
+      <div id="userBoxTopRight" class="userbox" style="display:none;"></div>
+    </div>
+  </header>
+
+  <main id="app" class="wrap">
+
+    <!-- FILTRY -->
+    <section class="filters">
+      <span class="filters-label">
+        <svg width="15" height="15" viewBox="0 0 16 16" fill="none"><path d="M2 4h12M4.5 8h7M7 12h2" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"/></svg>
+        Filtr
+      </span>
+      <select id="filterClient" class="filter-pill" aria-label="Klient"></select>
+      <select id="filterStatus" class="filter-pill" aria-label="Stav zakázky"></select>
+      <select id="totalsScope" class="filter-pill" aria-label="Rozsah součtů">
+        <option value="ME">Součty: Já</option>
+        <option value="ALL">Součty: Všichni</option>
+      </select>
+      <div class="menuAnchor">
+        <button id="assigneeFilterBtn" class="gs-trigger filter-pill menu-trigger" type="button">Grafik: Všichni</button>
+        <div id="assigneeFilterMenu" class="menu" hidden>
+          <label><input type="checkbox" value="Viki"> Viki</label>
+          <label><input type="checkbox" value="Standa"> Standa</label>
+          <label><input type="checkbox" value="Marek"> Marek</label>
+          <div class="menuRow">
+            <button id="assigneeFilterClear" class="pill-btn small" type="button">Vymazat</button>
+            <button id="assigneeFilterClose" class="pill-btn small" type="button">Zavřít</button>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- TABULKA -->
+    <section class="tableWrap glass">
+      <table class="grid">
+        <thead>
+          <tr class="headrow">
+            <th class="th-client">Klient</th>
+            <th class="th-job">Zakázka</th>
+            <th class="th-status">Status</th>
+            <th class="th-assignee">Grafik</th>
+            <th class="th-del"></th>
+            <th class="th-day">Po</th>
+            <th class="th-day">Út</th>
+            <th class="th-day">St</th>
+            <th class="th-day">Čt</th>
+            <th class="th-day">Pá</th>
+            <th class="th-total">Celkem</th>
+          </tr>
+        </thead>
+        <tbody id="tbody"></tbody>
+      </table>
+    </section>
+  </main>
+
+  <!-- PLOVOUCÍ PATIČKA – součet za den -->
+  <footer class="sum-footer glass">
+    <div class="sum-footer-wrap">
+      <span class="sum-footer-label">Součet za den</span>
+      <div class="sum-footer-bubbles" id="sumFooterBubbles">
+        <span class="sumBubble" id="sumBubble0" data-day="Po">0</span>
+        <span class="sumBubble" id="sumBubble1" data-day="Út">0</span>
+        <span class="sumBubble" id="sumBubble2" data-day="St">0</span>
+        <span class="sumBubble" id="sumBubble3" data-day="Čt">0</span>
+        <span class="sumBubble" id="sumBubble4" data-day="Pá">0</span>
+      </div>
+    </div>
+  </footer>
+</div>
+
+<div id="err" class="toast" style="display:none"></div>
+
+<!-- MODÁL: Přidat klienta -->
+<div id="modalClient" class="modal-backdrop" style="display:none;">
+  <div class="modal-card glass" role="dialog" aria-modal="true" aria-labelledby="mClientTitle">
+    <div class="modal-header">
+      <div>
+        <h3 class="modal-title" id="mClientTitle">Přidat klienta</h3>
+        <p class="modal-sub">Zadejte podrobnosti pro nového klienta</p>
+      </div>
+      <button class="modal-close" data-close="modalClient" aria-label="Zavřít">
+        <svg width="12" height="12" viewBox="0 0 12 12" fill="none"><path d="M2 2l8 8M10 2l-8 8" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"/></svg>
+      </button>
+    </div>
+    <div class="modal-body">
+      <label class="form-label" for="newClientName">Název klienta</label>
+      <input id="newClientName" class="form-input" placeholder="např. Acme Corp"/>
+    </div>
+    <div class="modal-footer">
+      <button class="btn btn-glass" data-close="modalClient">Zrušit</button>
+      <button id="addClientBtn" class="btn btn-primary">Přidat klienta</button>
+    </div>
+  </div>
+</div>
+
+<!-- MODÁL: Správa klientů -->
+<div id="modalClients" class="modal-backdrop" style="display:none;">
+  <div class="modal-card modal-wide glass" role="dialog" aria-modal="true" aria-labelledby="mClientsTitle">
+    <div class="modal-header">
+      <div>
+        <h3 class="modal-title" id="mClientsTitle">Klienti <span class="count-badge" id="clientCount">0</span></h3>
+        <p class="modal-sub">Přejmenování klikem na název, Enter uloží</p>
+      </div>
+      <button class="modal-close" data-close="modalClients" aria-label="Zavřít">
+        <svg width="12" height="12" viewBox="0 0 12 12" fill="none"><path d="M2 2l8 8M10 2l-8 8" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"/></svg>
+      </button>
+    </div>
+    <div class="modal-body">
+      <div class="search-field">
+        <svg width="15" height="15" viewBox="0 0 16 16" fill="none"><circle cx="7" cy="7" r="4.75" stroke="currentColor" stroke-width="1.5"/><path d="M10.5 10.5L14 14" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"/></svg>
+        <input id="clientSearch" class="form-input" placeholder="Hledat klienta" autocomplete="off"/>
+      </div>
+      <div id="clientList" class="list"></div>
+    </div>
+    <div class="modal-footer">
+      <button class="btn btn-glass" data-close="modalClients">Zavřít</button>
+      <button class="btn btn-primary" data-open="modalClient">
+        <svg width="14" height="14" viewBox="0 0 16 16" fill="none"><path d="M8 3v10M3 8h10" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></svg>
+        Přidat klienta
+      </button>
+    </div>
+  </div>
+</div>
+
+<!-- MODÁL: Nová zakázka -->
+<div id="modalJob" class="modal-backdrop" style="display:none;">
+  <div class="modal-card glass" role="dialog" aria-modal="true" aria-labelledby="mJobTitle">
+    <div class="modal-header">
+      <div>
+        <h3 class="modal-title" id="mJobTitle">Nová zakázka</h3>
+        <p class="modal-sub">Zadejte podrobnosti pro nový projekt</p>
+      </div>
+      <button class="modal-close" data-close="modalJob" aria-label="Zavřít">
+        <svg width="12" height="12" viewBox="0 0 12 12" fill="none"><path d="M2 2l8 8M10 2l-8 8" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"/></svg>
+      </button>
+    </div>
+    <div class="modal-body">
+      <label class="form-label">Klient</label>
+      <select id="newJobClient" class="form-select" aria-label="Klient"></select>
+      <label class="form-label" for="newJobName">Název projektu</label>
+      <input id="newJobName" class="form-input" placeholder="např. Redesign webu 2024"/>
+      <label class="form-label">Stav</label>
+      <select id="newJobStatus" class="form-select" aria-label="Stav"></select>
+      <label class="form-label">Grafik</label>
+      <div class="assignee-checkboxes">
+        <label class="assignee-check"><input type="checkbox" name="newAssignee" value="Viki"> Viki</label>
+        <label class="assignee-check"><input type="checkbox" name="newAssignee" value="Standa"> Standa</label>
+        <label class="assignee-check"><input type="checkbox" name="newAssignee" value="Marek"> Marek</label>
+      </div>
+    </div>
+    <div class="modal-footer">
+      <button class="btn btn-glass" data-close="modalJob">Zrušit</button>
+      <button id="addJobBtn" class="btn btn-primary">Vytvořit projekt</button>
+    </div>
+  </div>
+</div>
+
+<!-- MODÁL: Nastavení účtu -->
+<div id="modalUser" class="modal-backdrop" style="display:none;">
+  <div class="modal-card glass" role="dialog" aria-modal="true" aria-labelledby="mUserTitle">
+    <div class="modal-header">
+      <div class="modal-header-user">
+        <span class="avatar avatar-lg" id="modalUserAvatar">?</span>
+        <div>
+          <h3 class="modal-title" id="mUserTitle">Nastavení účtu</h3>
+          <p class="modal-sub" id="modalUserEmail"></p>
+        </div>
+      </div>
+      <button class="modal-close" data-close="modalUser" aria-label="Zavřít">
+        <svg width="12" height="12" viewBox="0 0 12 12" fill="none"><path d="M2 2l8 8M10 2l-8 8" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"/></svg>
+      </button>
+    </div>
+    <div class="modal-body">
+      <div class="form-group">
+        <label class="form-label" for="userDisplayName">Zobrazované jméno</label>
+        <input id="userDisplayName" class="form-input" placeholder="Vaše jméno" readonly/>
+        <p class="form-hint">Jméno je definováno v konfiguraci aplikace.</p>
+      </div>
+      <div class="form-group">
+        <p class="form-section-title">Změna hesla</p>
+        <label class="form-label" for="userNewPass1">Nové heslo</label>
+        <input id="userNewPass1" type="password" class="form-input" placeholder="Nové heslo" autocomplete="new-password"/>
+        <label class="form-label" for="userNewPass2">Zopakovat heslo</label>
+        <input id="userNewPass2" type="password" class="form-input" placeholder="Zopakovat heslo" autocomplete="new-password"/>
+        <p id="userPassMsg" class="form-msg" style="display:none;"></p>
+      </div>
+    </div>
+    <div class="modal-footer modal-footer-split">
+      <button id="btnUserLogout" class="btn btn-danger">
+        <svg width="14" height="14" viewBox="0 0 16 16" fill="none"><path d="M6 2H3a1 1 0 00-1 1v10a1 1 0 001 1h3M10 5l3 3-3 3M13 8H6" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/></svg>
+        Odhlásit
+      </button>
+      <div class="btn-row">
+        <button class="btn btn-glass" data-close="modalUser">Zavřít</button>
+        <button id="btnUserSavePass" class="btn btn-primary">Uložit heslo</button>
+      </div>
+    </div>
+  </div>
+</div>
+
+<script src="app.js"></script>
+<script src="auth.js"></script>
+<script src="ui.js"></script>
+</body>
+</html>

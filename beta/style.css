@@ -72,6 +72,8 @@
   --sb-w-closed: 64px;
   --sb-w: var(--sb-w-open);
   --tb-h: 52px;
+  /* max. šířka obsahu = plná šířka na MacBooku Pro 14" (1800 b.) s rozbaleným sidebarem */
+  --content-max: 1516px;
 
   /* pohyb – pružina jako u Liquid Glass */
   --ease: cubic-bezier(.32,.72,0,1);
@@ -335,6 +337,7 @@ html.sb-collapsed .sb-user { position: relative; }
   margin-left: calc(var(--sb-w) + var(--gap) * 2);
   margin-right: var(--gap);
   min-height: 100vh;
+  overflow-x: clip;
   transition: margin-left .5s var(--ease);
 }
 
@@ -343,6 +346,8 @@ html.sb-collapsed .sb-user { position: relative; }
   height: calc(var(--tb-h) + var(--gap) * 2);
   padding: var(--gap) 4px;
   display: flex; align-items: center; gap: 12px;
+  /* ovládací prvky drží šířku tabulky */
+  max-width: var(--content-max); margin: 0 auto;
 }
 .tb-group { position: relative; z-index: 1; display: flex; align-items: center; gap: 8px; }
 .tb-leading { flex: 1; min-width: 0; }
@@ -358,7 +363,7 @@ html.sb-collapsed .sb-user { position: relative; }
 
 /* scroll edge effect – rozmazání obsahu pod plovoucími prvky */
 .scroll-edge {
-  position: absolute; left: calc(-1 * var(--gap)); right: calc(-1 * var(--gap)); pointer-events: none;
+  position: absolute; left: -50vw; right: -50vw; pointer-events: none;
   -webkit-backdrop-filter: blur(10px) saturate(150%); backdrop-filter: blur(10px) saturate(150%);
   opacity: 0; transition: opacity .3s ease;
 }
@@ -400,7 +405,7 @@ html.is-scrolled .scroll-edge-top { opacity: 1; }
 .weekpill:active { transform: scale(.96); }
 
 /* ===== OBSAH ===== */
-.wrap { max-width: 1400px; margin: 0 auto; padding: 4px 4px 128px; }
+.wrap { max-width: var(--content-max); margin: 0 auto; padding: 4px 4px 128px; }
 
 /* ===== FILTRY – pop-up tlačítka v obsahu (šedá výplň, ne sklo) ===== */
 .filters {
@@ -504,7 +509,7 @@ select.gs-native {
   margin-top: 6px; padding: 6px 2px 0;
   border-top: .5px solid var(--separator);
 }
-.menuRow .pill-btn { flex: 1; }
+.menuRow .pill-btn { flex: 1; white-space: nowrap; }
 
 /* ===== MALÁ TLAČÍTKA (kompat. s app.js) ===== */
 .pill-btn {
@@ -636,7 +641,7 @@ select.gs-native {
   transition: left .5s var(--ease);
 }
 .sum-footer-wrap {
-  position: relative; height: 100%; max-width: 1400px; margin: 0 auto;
+  position: relative; height: 100%; max-width: calc(var(--content-max) - 8px); margin: 0 auto;
   border-radius: 30px;
 }
 .sum-footer-label {

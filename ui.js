@@ -224,14 +224,26 @@
   document.addEventListener('click', (e) => {
     if (openSel && !openSel.pop.contains(e.target)) closeSelect();
   });
-  // při scrollu/resize popovery zavřeme (jako na macOS/iOS)
-  const closeFloating = (e) => {
+  // při změně velikosti okna popovery zavřeme; při scrollu je posuneme s tlačítkem
+  // a zavřeme až ve chvíli, kdy tlačítko zmizí z obrazovky
+  const closeFloating = () => { closeSelect(); closeAllMenus(); };
+  const inView = (el) => {
+    if (!el || !el.isConnected) return false;
+    const r = el.getBoundingClientRect();
+    return r.bottom > 0 && r.top < window.innerHeight && r.width > 0;
+  };
+  const followScroll = (e) => {
     if (e && e.target && e.target.closest && e.target.closest('.popover, .menu')) return;
-    closeSelect();
-    closeAllMenus();
+    if (openSel) {
+      if (inView(openSel.trigger)) placePopover(openSel.pop, openSel.trigger); else closeSelect();
+    }
+    $$('.menu:not([hidden])').forEach(m => {
+      const a = m.__anchor; const btn = a && (a.querySelector('button') || a);
+      if (inView(btn)) placePopover(m, btn); else m.hidden = true;
+    });
   };
   window.addEventListener('resize', closeFloating);
-  window.addEventListener('scroll', closeFloating, true);
+  window.addEventListener('scroll', followScroll, true);
 
   // vylepšit existující i nově přidané selecty
   $$('select').forEach(enhanceSelect);

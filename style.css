@@ -63,6 +63,7 @@
   --s1: #257de0; --s2: #f47230; --s3: #00b894; --s4: #f2a600;
   --s5: #ee7fac; --s6: #008a17; --s7: #6a4ce2; --s8: #ec4647;
   --s-other: #a1a1a6;
+  --s-total: #4a4a52;
   --viz-grid: #ececef;
   --viz-axis: #c7c7cc;
 
@@ -136,6 +137,7 @@ html.sb-collapsed { --sb-w: var(--sb-w-closed); }
     --s1: #338ced; --s2: #e76624; --s3: #00a888; --s4: #d28e05;
     --s5: #e24d8b; --s6: #0aac23; --s7: #9887ef; --s8: #eb6263;
     --s-other: #636366;
+    --s-total: #aeaeb5;
     --viz-grid: #2c2c2e;
     --viz-axis: #48484a;
   }
@@ -1185,6 +1187,7 @@ html.view-dash .wrap { padding-bottom: 40px; }
   .dash-grid { grid-template-columns: 1fr; }
 }
 #dReset[hidden] { display: none; }
+@media (max-width: 1600px) { #dExport .pill-label { display: none; } #dExport { padding-inline: 10px; } }
 @media (max-width: 560px) {
   .kpis { grid-template-columns: 1fr 1fr; gap: 10px; }
   .kpi-hero { grid-column: 1 / -1; }

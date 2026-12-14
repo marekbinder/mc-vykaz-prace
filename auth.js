@@ -108,7 +108,7 @@
   }
 
   function openOverlay(step) {
-    Overlay();
+    ensureOverlay();
     overlay.style.display = 'block';
     if (step === 'new') {
       stepRequest.style.display = 'none';

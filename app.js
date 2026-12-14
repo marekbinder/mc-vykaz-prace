@@ -180,7 +180,7 @@ function renderTable(){
     });
     const mrow=document.createElement('div'); mrow.className='menuRow';
     const clr=document.createElement('button'); clr.className='pill-btn small'; clr.textContent='Vymazat'; clr.type='button';
-    const cls=document.createElement('button'); cls.className='pill-btn small'; cls.textContent='Zavrit'; cls.type='button';
+    const cls=document.createElement('button'); cls.className='pill-btn small'; cls.textContent='Zavřít'; cls.type='button';
     mrow.append(clr,cls); menu.append(mrow);
     assBtn.addEventListener('click', ()=>{ setMenuChecked(menu, j.assignees); toggleMenu(menu); });
     clr.addEventListener('click', async ()=>{ j.assignees=[]; setMenuChecked(menu,[]); assBtn.textContent='Grafik'; await state.sb.from('job').update({assignees:j.assignees}).eq('id', j.id); });
@@ -218,15 +218,19 @@ function renderTable(){
 
 // menu helpery – zavření klikem mimo anchor
 function toggleMenu(menu){
+  const anchor = menu.__anchor || menu.parentElement;
+  const wasOpen = !menu.hidden;
   document.querySelectorAll('.menu:not([hidden])').forEach(m=> m.hidden=true);
+  if(wasOpen) return;                       // druhé kliknutí na tlačítko menu zavře
   menu.hidden = false;
+  if(window.UI && window.UI.placeMenu) window.UI.placeMenu(menu, anchor); // společná popover vrstva
 }
 function setMenuChecked(menu, values){ const set=new Set(values||[]); menu.querySelectorAll('input[type="checkbox"]').forEach(i=>i.checked=set.has(i.value)); }
 function collectMenuChecked(menu){ return [...menu.querySelectorAll('input[type="checkbox"]:checked')].map(i=>i.value); }
 document.addEventListener('click',(e)=>{
   document.querySelectorAll('.menu:not([hidden])').forEach(m=>{
-    const anchor=m.parentElement;
-    if(!anchor.contains(e.target)) m.hidden=true;
+    const anchor=m.__anchor || m.parentElement;
+    if(!anchor.contains(e.target) && !m.contains(e.target)) m.hidden=true;
   });
 });
 
@@ -269,43 +273,6 @@ async function deleteJob(jobId){
   if(!confirm('Opravdu odstranit zakázku?')) return;
   await state.sb.from('job').delete().eq('id', jobId);
   state.jobs=await loadJobs(); await refreshTotals(); renderTable();
-}
-
-// Pomocná funkce: najde zobrazované jméno podle e-mailu v existujících mapách.
-// Pokud žádná mapa neexistuje nebo e-mail v ní není, vezme se část před '@'.
-function resolveDisplayName(email) {
-  const candidates = [
-    // sem si dosaď jakoukoli tvou existující mapu, pokud máš jiný název
-    window.NAME_BY_EMAIL,
-    window.EXPORT_NAME_MAP,
-    state?.nameMap,
-    state?.userNameMap,
-  ].filter(Boolean);
-
-  for (const map of candidates) {
-    if (map && map[email]) return map[email];
-  }
-  return email ? email.split('@')[0] : 'Neznámý';
-}
-
-// Bezpečně vrátí zobrazované jméno z tvé mapy/funkce (fallback: část před '@')
-function resolveDisplayName(email) {
-  if (!email || typeof email !== 'string') return 'Neznámý';
-
-  // 1) pokud existuje tvoje funkce, použij ji
-  if (typeof nameFromEmail === 'function') {
-    const n = nameFromEmail(email);
-    if (n && typeof n === 'string' && n.trim()) return n.trim();
-  }
-
-  // 2) pokud existuje mapa, zkus ji přímo
-  if (typeof USER_NAME_BY_EMAIL === 'object' && USER_NAME_BY_EMAIL) {
-    const key = email.toLowerCase().trim();
-    if (USER_NAME_BY_EMAIL[key]) return USER_NAME_BY_EMAIL[key];
-  }
-
-  // 3) fallback
-  return email.split('@')[0];
 }
 
 // export do excelu (vynechá řádky bez hodin v týdnu) — bez "Celkem",

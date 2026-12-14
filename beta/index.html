@@ -3,7 +3,9 @@
 <head>
   <meta charset="utf-8"/>
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover"/>
-  <meta name="theme-color" content="#eef1f7"/>
+  <meta name="color-scheme" content="light dark"/>
+  <meta name="theme-color" content="#f2f2f7" media="(prefers-color-scheme: light)"/>
+  <meta name="theme-color" content="#000000" media="(prefers-color-scheme: dark)"/>
   <title>Výkaz práce</title>
   <script>
     // stav sidebaru nastavit ještě před vykreslením (žádné probliknutí)
@@ -11,7 +13,7 @@
   </script>
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
   <link rel="stylesheet" href="style.css"/>
 
   <script src="https://cdn.jsdelivr.net/npm/dayjs@1/dayjs.min.js"></script>
@@ -20,10 +22,8 @@
 </head>
 <body>
 
-<!-- pozadí pro skleněný efekt -->
-<div class="bg-scene" aria-hidden="true">
-  <span class="blob b1"></span><span class="blob b2"></span><span class="blob b3"></span><span class="blob b4"></span>
-</div>
+<!-- tapeta okna – jemná barva, kterou sklo ovládací vrstvy přebírá -->
+<div class="wallpaper" aria-hidden="true"></div>
 
 <!-- AUTH PANEL -->
 <div id="authPanel" style="display:none;">
@@ -63,8 +63,8 @@
   </div>
 </div>
 
-<!-- ============ SIDEBAR ============ -->
-<aside id="sidebar" class="sidebar glass" aria-label="Navigace">
+<!-- ============ SIDEBAR (ovládací vrstva – Liquid Glass) ============ -->
+<aside id="sidebar" class="sidebar lg" aria-label="Navigace">
   <div class="sb-head">
     <a class="sb-logo" href="#" aria-label="Výkaz práce">
       <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 93.95 22.68" class="sb-logo-full" aria-label="Media Consult">
@@ -90,23 +90,23 @@
       </svg>
       <svg xmlns="http://www.w3.org/2000/svg" viewBox="-1 -1 40.3 24.7" class="sb-logo-mark" aria-hidden="true"><path class="tl3" d="M33.31,0c-2.74,0-4.96,2.22-4.96,4.96s2.22,4.96,4.96,4.96,4.96-2.22,4.96-4.96-2.22-4.96-4.96-4.96ZM32.33,5.93c.52.52,1.43.52,1.95,0,.29-.29.77-.29,1.06,0,.29.29.29.77,0,1.06-.54.54-1.27.84-2.03.84s-1.49-.3-2.03-.84c-1.12-1.12-1.12-2.95,0-4.07,1.12-1.12,2.95-1.12,4.07,0,.29.29.29.77,0,1.06-.29.29-.77.29-1.06,0-.54-.54-1.41-.54-1.95,0-.54.54-.54,1.41,0,1.95Z"/><path class="tl2" d="M25.78,22.68c-1.07,0-2.07-.68-2.43-1.76l-3.38-10.19-3.38,10.19c-.35,1.05-1.33,1.76-2.43,1.76s-2.08-.71-2.43-1.76l-3.38-10.19-3.38,10.19c-.45,1.35-1.9,2.08-3.24,1.63-1.34-.45-2.07-1.91-1.62-3.26L5.94,1.76C6.29.71,7.26,0,8.37,0s2.08.71,2.43,1.76l3.38,10.19,3.38-10.19C17.9.71,18.88,0,19.98,0h0c1.1,0,2.08.71,2.43,1.76l5.81,17.52c.45,1.35-.28,2.81-1.62,3.26-.27.09-.54.13-.81.13Z"/></svg>
     </a>
-    <button id="sbToggle" class="sb-toggle" type="button" aria-label="Sbalit / rozbalit panel" title="Sbalit / rozbalit panel">
-      <svg width="18" height="18" viewBox="0 0 20 20" fill="none"><rect x="2.5" y="3.5" width="15" height="13" rx="3" stroke="currentColor" stroke-width="1.5"/><path d="M7.5 3.5v13" stroke="currentColor" stroke-width="1.5"/></svg>
+    <button id="sbToggle" class="sb-toggle" type="button" aria-label="Skrýt / zobrazit postranní panel" title="Skrýt / zobrazit postranní panel">
+      <svg width="18" height="18" viewBox="0 0 20 20" fill="none"><rect x="2.25" y="3.75" width="15.5" height="12.5" rx="3" stroke="currentColor" stroke-width="1.4"/><path d="M7.25 3.75v12.5" stroke="currentColor" stroke-width="1.4"/><path d="M4.25 7h1.25M4.25 9.25h1.25M4.25 11.5h1.25" stroke="currentColor" stroke-width="1.2" stroke-linecap="round"/></svg>
     </button>
   </div>
 
   <nav class="sb-nav">
     <p class="sb-section">Práce</p>
     <button id="navReport" class="sb-item is-active" type="button" data-tip="Výkaz">
-      <svg width="18" height="18" viewBox="0 0 20 20" fill="none"><rect x="3" y="3" width="14" height="14" rx="3.5" stroke="currentColor" stroke-width="1.5"/><path d="M3 8h14M8 8v9" stroke="currentColor" stroke-width="1.5"/></svg>
+      <svg width="18" height="18" viewBox="0 0 20 20" fill="none"><rect x="3" y="3.5" width="14" height="13" rx="3" stroke="currentColor" stroke-width="1.5"/><path d="M3 8h14M8.5 8v8.5" stroke="currentColor" stroke-width="1.5"/></svg>
       <span class="sb-label">Výkaz</span>
     </button>
     <button class="sb-item" type="button" data-open="modalJob" data-tip="Nová zakázka">
-      <svg width="18" height="18" viewBox="0 0 20 20" fill="none"><circle cx="10" cy="10" r="7.25" stroke="currentColor" stroke-width="1.5"/><path d="M10 6.5v7M6.5 10h7" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"/></svg>
+      <svg width="18" height="18" viewBox="0 0 20 20" fill="none"><circle cx="10" cy="10" r="7.25" stroke="currentColor" stroke-width="1.5"/><path d="M10 6.75v6.5M6.75 10h6.5" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"/></svg>
       <span class="sb-label">Nová zakázka</span>
     </button>
     <button id="navExport" class="sb-item" type="button" data-tip="Export do Excelu">
-      <svg width="18" height="18" viewBox="0 0 20 20" fill="none"><path d="M10 3v9M6.5 8.5L10 12l3.5-3.5" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/><path d="M4 13v2a2 2 0 002 2h8a2 2 0 002-2v-2" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"/></svg>
+      <svg width="18" height="18" viewBox="0 0 20 20" fill="none"><path d="M10 2.75v9M6.75 8.5L10 11.75l3.25-3.25" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/><path d="M6 7.5H5.5A2 2 0 003.5 9.5v5.25a2 2 0 002 2h9a2 2 0 002-2V9.5a2 2 0 00-2-2H14" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"/></svg>
       <span class="sb-label">Export do Excelu</span>
     </button>
 
@@ -122,17 +122,13 @@
   </nav>
 
   <div class="sb-foot">
-    <button id="btnUserMenu" class="sb-user" type="button" title="Nastavení účtu" data-tip="Nastavení účtu">
+    <button id="btnUserMenu" class="sb-user" type="button" title="Účet a nastavení" data-tip="Účet a nastavení">
       <span class="avatar" data-user-initials>?</span>
       <span class="sb-user-text">
         <span id="userAvatarInitials" class="sb-user-name"></span>
         <span class="sb-user-email" data-user-email></span>
       </span>
-      <svg class="sb-user-gear" width="16" height="16" viewBox="0 0 20 20" fill="none"><path d="M10 12.5a2.5 2.5 0 100-5 2.5 2.5 0 000 5z" stroke="currentColor" stroke-width="1.5"/><path d="M16.2 12.3l1 .8-1.6 2.8-1.3-.4a6 6 0 01-1.9 1.1l-.3 1.4H8.9l-.3-1.4a6 6 0 01-1.9-1.1l-1.3.4-1.6-2.8 1-.8a6 6 0 010-2.6l-1-.8 1.6-2.8 1.3.4a6 6 0 011.9-1.1l.3-1.4h3.2l.3 1.4a6 6 0 011.9 1.1l1.3-.4 1.6 2.8-1 .8a6 6 0 010 2.6z" stroke="currentColor" stroke-width="1.3" stroke-linejoin="round"/></svg>
-    </button>
-    <button id="navLogout" class="sb-item sb-item-muted" type="button" data-tip="Odhlásit">
-      <svg width="18" height="18" viewBox="0 0 20 20" fill="none"><path d="M8 3.5H5a1.5 1.5 0 00-1.5 1.5v10A1.5 1.5 0 005 16.5h3M12.5 6.5L16 10l-3.5 3.5M16 10H8" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/></svg>
-      <span class="sb-label">Odhlásit</span>
+      <svg class="sb-user-chevron" width="8" height="13" viewBox="0 0 8 13" fill="none"><path d="M1.5 1.5l5 5-5 5" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/></svg>
     </button>
   </div>
 </aside>
@@ -141,34 +137,34 @@
 <!-- ============ OBSAH ============ -->
 <div class="shell">
 
-  <!-- TOOLBAR -->
-  <header class="topbar glass">
-    <div class="topbar-left">
-      <button id="sbMobileBtn" class="icon-btn sb-mobile-btn" type="button" aria-label="Otevřít menu">
-        <svg width="18" height="18" viewBox="0 0 20 20" fill="none"><path d="M3.5 6h13M3.5 10h13M3.5 14h13" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"/></svg>
+  <!-- TOOLBAR – bez pozadí; ovládací prvky plují ve skleněných skupinách -->
+  <header class="toolbar">
+    <div class="scroll-edge scroll-edge-top" aria-hidden="true"></div>
+    <div class="tb-group tb-leading">
+      <button id="sbMobileBtn" class="lg lg-circle sb-mobile-btn" type="button" aria-label="Zobrazit postranní panel">
+        <svg width="18" height="18" viewBox="0 0 20 20" fill="none"><rect x="2.25" y="3.75" width="15.5" height="12.5" rx="3" stroke="currentColor" stroke-width="1.4"/><path d="M7.25 3.75v12.5" stroke="currentColor" stroke-width="1.4"/></svg>
       </button>
-      <div class="page-title">
-        <h1>Výkaz práce</h1>
+      <h1 class="tb-title">Výkaz práce</h1>
+    </div>
+
+    <div class="tb-group tb-center">
+      <div class="lg lg-capsule weeknav">
+        <button id="prevWeek" class="lg-item navbtn" title="Předchozí týden" aria-label="Předchozí týden">
+          <svg width="16" height="16" viewBox="0 0 16 16" fill="none"><path d="M10 12.5L5.5 8 10 3.5" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg>
+        </button>
+        <div id="weekRange" class="lg-item weekpill" title="Klikni pro export do Excelu">–</div>
+        <button id="nextWeek" class="lg-item navbtn" title="Další týden" aria-label="Další týden">
+          <svg width="16" height="16" viewBox="0 0 16 16" fill="none"><path d="M6 3.5L10.5 8 6 12.5" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg>
+        </button>
       </div>
     </div>
-    <div class="topbar-center">
-      <div class="weeknav segmented">
-        <button id="prevWeek" class="navbtn" title="Předchozí týden" aria-label="Předchozí týden">
-          <svg width="16" height="16" viewBox="0 0 16 16" fill="none"><path d="M10 12L6 8l4-4" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg>
-        </button>
-        <div id="weekRange" class="weekpill" title="Klikni pro export do Excelu">–</div>
-        <button id="nextWeek" class="navbtn" title="Další týden" aria-label="Další týden">
-          <svg width="16" height="16" viewBox="0 0 16 16" fill="none"><path d="M6 4l4 4-4 4" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg>
-        </button>
-      </div>
-    </div>
-    <div class="topbar-right">
-      <button id="btnExport" class="btn btn-glass btn-icon-only-sm" type="button" title="Export do Excelu">
-        <svg width="16" height="16" viewBox="0 0 16 16" fill="none"><path d="M8 2v8M5 7l3 3 3-3" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/><path d="M3 11v2a1 1 0 001 1h8a1 1 0 001-1v-2" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"/></svg>
-        <span class="btn-text">Export</span>
+
+    <div class="tb-group tb-trailing">
+      <button id="btnExport" class="lg lg-circle" type="button" title="Export do Excelu" aria-label="Export do Excelu">
+        <svg width="18" height="18" viewBox="0 0 20 20" fill="none"><path d="M10 2.75v9M6.75 6L10 2.75 13.25 6" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/><path d="M6.5 8.5h-1a2 2 0 00-2 2v4.25a2 2 0 002 2h9a2 2 0 002-2V10.5a2 2 0 00-2-2h-1" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"/></svg>
       </button>
-      <button id="btnAddJob" class="btn btn-primary btn-icon-only-sm" type="button" data-open="modalJob">
-        <svg width="16" height="16" viewBox="0 0 16 16" fill="none"><path d="M8 3v10M3 8h10" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></svg>
+      <button id="btnAddJob" class="lg lg-capsule lg-prominent" type="button" data-open="modalJob">
+        <svg width="16" height="16" viewBox="0 0 16 16" fill="none"><path d="M8 2.75v10.5M2.75 8h10.5" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg>
         <span class="btn-text">Nová zakázka</span>
       </button>
       <div id="userBoxTopRight" class="userbox" style="display:none;"></div>
@@ -177,18 +173,10 @@
 
   <main id="app" class="wrap">
 
-    <!-- FILTRY -->
-    <section class="filters">
-      <span class="filters-label">
-        <svg width="15" height="15" viewBox="0 0 16 16" fill="none"><path d="M2 4h12M4.5 8h7M7 12h2" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"/></svg>
-        Filtr
-      </span>
+    <!-- FILTRY – pop-up tlačítka v obsahové vrstvě -->
+    <section class="filters" aria-label="Filtry">
       <select id="filterClient" class="filter-pill" aria-label="Klient"></select>
       <select id="filterStatus" class="filter-pill" aria-label="Stav zakázky"></select>
-      <select id="totalsScope" class="filter-pill" aria-label="Rozsah součtů">
-        <option value="ME">Součty: Já</option>
-        <option value="ALL">Součty: Všichni</option>
-      </select>
       <div class="menuAnchor">
         <button id="assigneeFilterBtn" class="gs-trigger filter-pill menu-trigger" type="button">Grafik: Všichni</button>
         <div id="assigneeFilterMenu" class="menu" hidden>
@@ -196,23 +184,28 @@
           <label><input type="checkbox" value="Standa"> Standa</label>
           <label><input type="checkbox" value="Marek"> Marek</label>
           <div class="menuRow">
-            <button id="assigneeFilterClear" class="pill-btn small" type="button">Vymazat</button>
-            <button id="assigneeFilterClose" class="pill-btn small" type="button">Zavřít</button>
+            <button id="assigneeFilterClear" class="pill-btn small" type="button">Vymazat výběr</button>
+            <button id="assigneeFilterClose" class="pill-btn small" type="button">Hotovo</button>
           </div>
         </div>
       </div>
+      <span class="filters-spacer"></span>
+      <select id="totalsScope" class="filter-pill" aria-label="Rozsah součtů">
+        <option value="ME">Součty: Já</option>
+        <option value="ALL">Součty: Všichni</option>
+      </select>
     </section>
 
-    <!-- TABULKA -->
-    <section class="tableWrap glass">
+    <!-- TABULKA – obsahová vrstva (plná plocha, ne sklo) -->
+    <section class="tableWrap">
       <table class="grid">
         <thead>
           <tr class="headrow">
             <th class="th-client">Klient</th>
             <th class="th-job">Zakázka</th>
-            <th class="th-status">Status</th>
+            <th class="th-status">Stav</th>
             <th class="th-assignee">Grafik</th>
-            <th class="th-del"></th>
+            <th class="th-del"><span class="sr-only">Akce</span></th>
             <th class="th-day">Po</th>
             <th class="th-day">Út</th>
             <th class="th-day">St</th>
@@ -226,9 +219,10 @@
     </section>
   </main>
 
-  <!-- PLOVOUCÍ PATIČKA – součet za den -->
-  <footer class="sum-footer glass">
-    <div class="sum-footer-wrap">
+  <!-- SPODNÍ LIŠTA – součet za den (ovládací vrstva) -->
+  <footer class="sum-footer">
+    <div class="scroll-edge scroll-edge-bottom" aria-hidden="true"></div>
+    <div class="sum-footer-wrap lg">
       <span class="sum-footer-label">Součet za den</span>
       <div class="sum-footer-bubbles" id="sumFooterBubbles">
         <span class="sumBubble" id="sumBubble0" data-day="Po">0</span>
@@ -243,129 +237,128 @@
 
 <div id="err" class="toast" style="display:none"></div>
 
-<!-- MODÁL: Přidat klienta -->
+<!-- ============ SHEETY ============ -->
+<!-- Přidat klienta -->
 <div id="modalClient" class="modal-backdrop" style="display:none;">
-  <div class="modal-card glass" role="dialog" aria-modal="true" aria-labelledby="mClientTitle">
-    <div class="modal-header">
-      <div>
-        <h3 class="modal-title" id="mClientTitle">Přidat klienta</h3>
-        <p class="modal-sub">Zadejte podrobnosti pro nového klienta</p>
-      </div>
-      <button class="modal-close" data-close="modalClient" aria-label="Zavřít">
-        <svg width="12" height="12" viewBox="0 0 12 12" fill="none"><path d="M2 2l8 8M10 2l-8 8" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"/></svg>
+  <div class="modal-card lg" role="dialog" aria-modal="true" aria-labelledby="mClientTitle">
+    <div class="sheet-bar">
+      <button class="lg lg-circle" data-close="modalClient" aria-label="Zrušit" title="Zrušit">
+        <svg width="14" height="14" viewBox="0 0 14 14" fill="none"><path d="M3 3l8 8M11 3l-8 8" stroke="currentColor" stroke-width="1.9" stroke-linecap="round"/></svg>
       </button>
+      <h3 class="sheet-title" id="mClientTitle">Nový klient</h3>
+      <button id="addClientBtn" class="lg lg-capsule lg-prominent">Přidat</button>
     </div>
     <div class="modal-body">
-      <label class="form-label" for="newClientName">Název klienta</label>
-      <input id="newClientName" class="form-input" placeholder="např. Acme Corp"/>
-    </div>
-    <div class="modal-footer">
-      <button class="btn btn-glass" data-close="modalClient">Zrušit</button>
-      <button id="addClientBtn" class="btn btn-primary">Přidat klienta</button>
+      <div class="form-list">
+        <label class="form-row">
+          <span class="form-row-label">Název</span>
+          <input id="newClientName" class="form-input" placeholder="např. Acme Corp" autocomplete="off"/>
+        </label>
+      </div>
+      <p class="form-footnote">Klienta pak najdete v nabídce při zakládání zakázky.</p>
     </div>
   </div>
 </div>
 
-<!-- MODÁL: Správa klientů -->
+<!-- Správa klientů -->
 <div id="modalClients" class="modal-backdrop" style="display:none;">
-  <div class="modal-card modal-wide glass" role="dialog" aria-modal="true" aria-labelledby="mClientsTitle">
-    <div class="modal-header">
-      <div>
-        <h3 class="modal-title" id="mClientsTitle">Klienti <span class="count-badge" id="clientCount">0</span></h3>
-        <p class="modal-sub">Přejmenování klikem na název, Enter uloží</p>
-      </div>
-      <button class="modal-close" data-close="modalClients" aria-label="Zavřít">
-        <svg width="12" height="12" viewBox="0 0 12 12" fill="none"><path d="M2 2l8 8M10 2l-8 8" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"/></svg>
+  <div class="modal-card modal-wide lg" role="dialog" aria-modal="true" aria-labelledby="mClientsTitle">
+    <div class="sheet-bar">
+      <button class="lg lg-circle" data-close="modalClients" aria-label="Zavřít" title="Zavřít">
+        <svg width="14" height="14" viewBox="0 0 14 14" fill="none"><path d="M3 3l8 8M11 3l-8 8" stroke="currentColor" stroke-width="1.9" stroke-linecap="round"/></svg>
+      </button>
+      <h3 class="sheet-title" id="mClientsTitle">Klienti <span class="count-badge" id="clientCount">0</span></h3>
+      <button class="lg lg-circle lg-prominent" data-open="modalClient" aria-label="Přidat klienta" title="Přidat klienta">
+        <svg width="16" height="16" viewBox="0 0 16 16" fill="none"><path d="M8 2.75v10.5M2.75 8h10.5" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg>
       </button>
     </div>
     <div class="modal-body">
       <div class="search-field">
-        <svg width="15" height="15" viewBox="0 0 16 16" fill="none"><circle cx="7" cy="7" r="4.75" stroke="currentColor" stroke-width="1.5"/><path d="M10.5 10.5L14 14" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"/></svg>
-        <input id="clientSearch" class="form-input" placeholder="Hledat klienta" autocomplete="off"/>
+        <svg width="15" height="15" viewBox="0 0 16 16" fill="none"><circle cx="7" cy="7" r="4.75" stroke="currentColor" stroke-width="1.6"/><path d="M10.5 10.5L14 14" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"/></svg>
+        <input id="clientSearch" class="form-input" placeholder="Hledat" autocomplete="off"/>
       </div>
-      <div id="clientList" class="list"></div>
-    </div>
-    <div class="modal-footer">
-      <button class="btn btn-glass" data-close="modalClients">Zavřít</button>
-      <button class="btn btn-primary" data-open="modalClient">
-        <svg width="14" height="14" viewBox="0 0 16 16" fill="none"><path d="M8 3v10M3 8h10" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></svg>
-        Přidat klienta
-      </button>
+      <div id="clientList" class="list form-list"></div>
+      <p class="form-footnote">Název přejmenujete kliknutím, Enter uloží. Smazat lze jen klienta bez zakázek.</p>
     </div>
   </div>
 </div>
 
-<!-- MODÁL: Nová zakázka -->
+<!-- Nová zakázka -->
 <div id="modalJob" class="modal-backdrop" style="display:none;">
-  <div class="modal-card glass" role="dialog" aria-modal="true" aria-labelledby="mJobTitle">
-    <div class="modal-header">
-      <div>
-        <h3 class="modal-title" id="mJobTitle">Nová zakázka</h3>
-        <p class="modal-sub">Zadejte podrobnosti pro nový projekt</p>
-      </div>
-      <button class="modal-close" data-close="modalJob" aria-label="Zavřít">
-        <svg width="12" height="12" viewBox="0 0 12 12" fill="none"><path d="M2 2l8 8M10 2l-8 8" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"/></svg>
+  <div class="modal-card lg" role="dialog" aria-modal="true" aria-labelledby="mJobTitle">
+    <div class="sheet-bar">
+      <button class="lg lg-circle" data-close="modalJob" aria-label="Zrušit" title="Zrušit">
+        <svg width="14" height="14" viewBox="0 0 14 14" fill="none"><path d="M3 3l8 8M11 3l-8 8" stroke="currentColor" stroke-width="1.9" stroke-linecap="round"/></svg>
       </button>
+      <h3 class="sheet-title" id="mJobTitle">Nová zakázka</h3>
+      <button id="addJobBtn" class="lg lg-capsule lg-prominent">Vytvořit</button>
     </div>
     <div class="modal-body">
-      <label class="form-label">Klient</label>
-      <select id="newJobClient" class="form-select" aria-label="Klient"></select>
-      <label class="form-label" for="newJobName">Název projektu</label>
-      <input id="newJobName" class="form-input" placeholder="např. Redesign webu 2024"/>
-      <label class="form-label">Stav</label>
-      <select id="newJobStatus" class="form-select" aria-label="Stav"></select>
-      <label class="form-label">Grafik</label>
-      <div class="assignee-checkboxes">
-        <label class="assignee-check"><input type="checkbox" name="newAssignee" value="Viki"> Viki</label>
-        <label class="assignee-check"><input type="checkbox" name="newAssignee" value="Standa"> Standa</label>
-        <label class="assignee-check"><input type="checkbox" name="newAssignee" value="Marek"> Marek</label>
-      </div>
-    </div>
-    <div class="modal-footer">
-      <button class="btn btn-glass" data-close="modalJob">Zrušit</button>
-      <button id="addJobBtn" class="btn btn-primary">Vytvořit projekt</button>
-    </div>
-  </div>
-</div>
-
-<!-- MODÁL: Nastavení účtu -->
-<div id="modalUser" class="modal-backdrop" style="display:none;">
-  <div class="modal-card glass" role="dialog" aria-modal="true" aria-labelledby="mUserTitle">
-    <div class="modal-header">
-      <div class="modal-header-user">
-        <span class="avatar avatar-lg" id="modalUserAvatar">?</span>
-        <div>
-          <h3 class="modal-title" id="mUserTitle">Nastavení účtu</h3>
-          <p class="modal-sub" id="modalUserEmail"></p>
+      <div class="form-list">
+        <label class="form-row">
+          <span class="form-row-label">Název</span>
+          <input id="newJobName" class="form-input" placeholder="např. Redesign webu" autocomplete="off"/>
+        </label>
+        <div class="form-row">
+          <span class="form-row-label">Klient</span>
+          <select id="newJobClient" class="form-select" aria-label="Klient"></select>
+        </div>
+        <div class="form-row">
+          <span class="form-row-label">Stav</span>
+          <select id="newJobStatus" class="form-select" aria-label="Stav"></select>
         </div>
       </div>
-      <button class="modal-close" data-close="modalUser" aria-label="Zavřít">
-        <svg width="12" height="12" viewBox="0 0 12 12" fill="none"><path d="M2 2l8 8M10 2l-8 8" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"/></svg>
+      <p class="form-section">Grafik</p>
+      <div class="form-list">
+        <label class="form-row form-row-check"><span class="form-row-label">Viki</span><input type="checkbox" name="newAssignee" value="Viki"></label>
+        <label class="form-row form-row-check"><span class="form-row-label">Standa</span><input type="checkbox" name="newAssignee" value="Standa"></label>
+        <label class="form-row form-row-check"><span class="form-row-label">Marek</span><input type="checkbox" name="newAssignee" value="Marek"></label>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- Účet -->
+<div id="modalUser" class="modal-backdrop" style="display:none;">
+  <div class="modal-card lg" role="dialog" aria-modal="true" aria-labelledby="mUserTitle">
+    <div class="sheet-bar">
+      <button class="lg lg-circle" data-close="modalUser" aria-label="Zavřít" title="Zavřít">
+        <svg width="14" height="14" viewBox="0 0 14 14" fill="none"><path d="M3 3l8 8M11 3l-8 8" stroke="currentColor" stroke-width="1.9" stroke-linecap="round"/></svg>
       </button>
+      <h3 class="sheet-title" id="mUserTitle">Účet</h3>
+      <span class="sheet-bar-spacer"></span>
     </div>
     <div class="modal-body">
-      <div class="form-group">
-        <label class="form-label" for="userDisplayName">Zobrazované jméno</label>
-        <input id="userDisplayName" class="form-input" placeholder="Vaše jméno" readonly/>
-        <p class="form-hint">Jméno je definováno v konfiguraci aplikace.</p>
+      <div class="account-head">
+        <span class="avatar avatar-xl" id="modalUserAvatar">?</span>
+        <div class="account-name" id="userDisplayNameText"></div>
+        <div class="account-email" id="modalUserEmail"></div>
       </div>
-      <div class="form-group">
-        <p class="form-section-title">Změna hesla</p>
-        <label class="form-label" for="userNewPass1">Nové heslo</label>
-        <input id="userNewPass1" type="password" class="form-input" placeholder="Nové heslo" autocomplete="new-password"/>
-        <label class="form-label" for="userNewPass2">Zopakovat heslo</label>
-        <input id="userNewPass2" type="password" class="form-input" placeholder="Zopakovat heslo" autocomplete="new-password"/>
-        <p id="userPassMsg" class="form-msg" style="display:none;"></p>
+
+      <div class="form-list">
+        <label class="form-row">
+          <span class="form-row-label">Jméno</span>
+          <input id="userDisplayName" class="form-input" readonly/>
+        </label>
       </div>
-    </div>
-    <div class="modal-footer modal-footer-split">
-      <button id="btnUserLogout" class="btn btn-danger">
-        <svg width="14" height="14" viewBox="0 0 16 16" fill="none"><path d="M6 2H3a1 1 0 00-1 1v10a1 1 0 001 1h3M10 5l3 3-3 3M13 8H6" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/></svg>
-        Odhlásit
-      </button>
-      <div class="btn-row">
-        <button class="btn btn-glass" data-close="modalUser">Zavřít</button>
-        <button id="btnUserSavePass" class="btn btn-primary">Uložit heslo</button>
+      <p class="form-footnote">Jméno je definováno v konfiguraci aplikace.</p>
+
+      <p class="form-section">Změna hesla</p>
+      <div class="form-list">
+        <label class="form-row">
+          <span class="form-row-label">Nové heslo</span>
+          <input id="userNewPass1" type="password" class="form-input" placeholder="Povinné" autocomplete="new-password"/>
+        </label>
+        <label class="form-row">
+          <span class="form-row-label">Zopakovat</span>
+          <input id="userNewPass2" type="password" class="form-input" placeholder="Povinné" autocomplete="new-password"/>
+        </label>
+        <button id="btnUserSavePass" class="form-row form-row-action" type="button">Uložit heslo</button>
+      </div>
+      <p id="userPassMsg" class="form-msg" style="display:none;"></p>
+
+      <div class="form-list form-list-spaced">
+        <button id="btnUserLogout" class="form-row form-row-action is-destructive" type="button">Odhlásit se</button>
       </div>
     </div>
   </div>

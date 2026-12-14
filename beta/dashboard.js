@@ -23,7 +23,7 @@
     period: localStorage.getItem('vp.dash.period') || 'month',
     anchor: new Date(),
     client: 'ALL', job: 'ALL', grafik: 'ALL', status: 'ALL',
-    split: localStorage.getItem('vp.dash.split') !== '0',
+    split: false,       // hodiny se nerozpadají po grafikech; grafika vybírá filtr
     timeView: 'chart',
     sort: { key: 'total', dir: -1 },
     entries: [], users: null, fetchedKey: null, loading: false,
@@ -134,6 +134,9 @@
     const rest = dash.names.filter(n => !KNOWN.includes(n)).sort((a, b) => a.localeCompare(b, 'cs'));
     dash.names = [...known, ...rest];
   }
+  // jedna řada: „Celkem“ má neutrální barvu, vybraný grafik svou vlastní
+  const seriesColor = () => dash.grafik !== 'ALL' ? colorOf(dash.grafik) : 'var(--s-total)';
+  const seriesName = () => dash.grafik !== 'ALL' ? dash.grafik : 'Celkem';
   function colorOf(name) {
     const i = KNOWN.includes(name) ? KNOWN.indexOf(name) : KNOWN.length + dash.names.filter(n => !KNOWN.includes(n)).indexOf(name);
     return i >= 0 && i < 8 ? `var(--s${i + 1})` : 'var(--s-other)';
@@ -293,7 +296,7 @@
         const top = cursor - h;
         const gap = si > 0 ? 2 : 0;
         const hh = Math.max(0, h - gap);
-        const color = o.s === '__total' ? 'var(--s1)' : colorOf(o.s);
+        const color = o.s === '__total' ? seriesColor() : colorOf(o.s);
         if (si === segs.length - 1 && hh > 0) {
           const r = Math.min(4, hh, bw / 2);
           svg += `<path fill="${color}" d="M${x0},${cursor - gap} V${top + r} Q${x0},${top} ${x0 + r},${top} H${x0 + bw - r} Q${x0 + bw},${top} ${x0 + bw},${top + r} V${cursor - gap} Z"/>`;
@@ -317,7 +320,7 @@
       $$('.viz-col', el).forEach(c => c.classList.toggle('is-dim', c !== g));
       const rows = dash.split
         ? a.people.filter(p => b.values[p]).map(p => ({ name: p, value: `${fmtH(b.values[p])} h`, color: colorOf(p) }))
-        : [{ name: 'Celkem', value: `${fmtH(b.total)} h`, color: 'var(--s1)' }];
+        : [{ name: seriesName(), value: `${fmtH(b.total)} h`, color: seriesColor() }];
       if (!rows.length) rows.push({ name: 'bez záznamů', value: '0 h' });
       const r = g.querySelector('.viz-hit').getBoundingClientRect();
       const px = ev && ev.clientX ? ev.clientX : r.left + r.width / 2;
@@ -359,12 +362,12 @@
       if (r.keyColor) { const kl = document.createElement('span'); kl.className = 'key-line'; kl.style.background = r.keyColor; label.prepend(kl); }
       const track = document.createElement('span'); track.className = 'hbar-track';
       const fill = document.createElement('span'); fill.className = 'hbar-fill'; fill.style.width = `${Math.max(0, r.total) / max * 100}%`;
-      const segs = split ? r.segs.filter(s => s.v > 0) : [{ v: r.total, color: r.color || 'var(--s1)', name: r.label }];
+      const segs = split ? r.segs.filter(s => s.v > 0) : [{ v: r.total, color: r.color || seriesColor(), name: r.label }];
       segs.forEach(s => {
         const seg = document.createElement('span'); seg.className = 'hbar-seg';
         seg.style.flexGrow = s.v; seg.style.background = s.color;
         seg.addEventListener('pointermove', (ev) => showTip(ev.clientX, ev.clientY, r.label,
-          split ? segs.map(x => ({ name: x.name, value: `${fmtH(x.v)} h`, color: x.color })) : [{ name: 'Celkem', value: `${fmtH(r.total)} h`, color: s.color }],
+          split ? segs.map(x => ({ name: x.name, value: `${fmtH(x.v)} h`, color: x.color })) : [{ name: r.color ? r.label : seriesName(), value: `${fmtH(r.total)} h`, color: s.color }],
           split && segs.length > 1 ? `Celkem ${fmtH(r.total)} h` : ''));
         seg.addEventListener('pointerleave', hideTip);
         fill.appendChild(seg);
@@ -395,7 +398,6 @@
     const label = periodLabel();
     $('#dPeriodLabel').textContent = label;
     $$('#dPeriod button').forEach(b => b.classList.toggle('is-selected', b.dataset.p === dash.period));
-    $$('#dSplit button').forEach(b => b.classList.toggle('is-selected', (b.dataset.v === '1') === dash.split));
     $$('#dTimeView button').forEach(b => b.classList.toggle('is-selected', b.dataset.v === dash.timeView));
     $('#dReset').hidden = [dash.client, dash.job, dash.grafik, dash.status].every(v => v === 'ALL');
 
@@ -542,7 +544,7 @@
       .slice().sort((x, y) => x.name.localeCompare(y.name, 'cs'));
     dash.job = fillSelect($('#dJob'), [['ALL', 'Všechny zakázky'], ...jobs.map(j => [String(j.id), dash.client === 'ALL' ? `${j.name} · ${j.client}` : j.name])], dash.job);
     const names = [...new Set([...KNOWN, ...dash.names])];
-    dash.grafik = fillSelect($('#dGrafik'), [['ALL', 'Všichni grafici'], ...names.map(n => [n, n])], dash.grafik);
+    dash.grafik = fillSelect($('#dGrafik'), [['ALL', 'Celkem'], ...names.map(n => [n, `Grafik: ${n}`])], dash.grafik);
     dash.status = fillSelect($('#dStatus'), [['ALL', 'Všechny stavy'], ...state.statuses.map(s => [String(s.id), s.label])], dash.status);
   }
   function setFilter(key, value) {
@@ -645,10 +647,6 @@
     $('#dPrev').addEventListener('click', () => shiftPeriod(-1));
     $('#dNext').addEventListener('click', () => shiftPeriod(1));
     $('#dPeriodLabel').addEventListener('click', () => { dash.anchor = new Date(); refresh(); });
-    $('#dSplit').addEventListener('click', (e) => {
-      const b = e.target.closest('button'); if (!b) return;
-      dash.split = b.dataset.v === '1'; localStorage.setItem('vp.dash.split', dash.split ? '1' : '0'); renderAll();
-    });
     $('#dTimeView').addEventListener('click', (e) => {
       const b = e.target.closest('button'); if (!b) return;
       dash.timeView = b.dataset.v; renderAll();

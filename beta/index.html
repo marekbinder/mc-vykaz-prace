@@ -119,6 +119,12 @@
       <svg width="18" height="18" viewBox="0 0 20 20" fill="none"><circle cx="8.5" cy="7" r="3" stroke="currentColor" stroke-width="1.5"/><path d="M2.5 16.5c0-3 2.7-5.25 6-5.25 1 0 1.9.2 2.7.55" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"/><path d="M15 12v5M12.5 14.5h5" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"/></svg>
       <span class="sb-label">Přidat klienta</span>
     </button>
+
+    <p class="sb-section sb-admin">Správce</p>
+    <button id="navDashboard" class="sb-item sb-admin" type="button" data-tip="Přehledy">
+      <svg width="18" height="18" viewBox="0 0 20 20" fill="none"><path d="M3.5 16.5h13" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"/><rect x="4.5" y="10" width="2.75" height="4.5" rx="1" stroke="currentColor" stroke-width="1.4"/><rect x="8.75" y="6" width="2.75" height="8.5" rx="1" stroke="currentColor" stroke-width="1.4"/><rect x="13" y="3.5" width="2.75" height="11" rx="1" stroke="currentColor" stroke-width="1.4"/></svg>
+      <span class="sb-label">Přehledy</span>
+    </button>
   </nav>
 
   <div class="sb-foot">
@@ -216,6 +222,74 @@
         </thead>
         <tbody id="tbody"></tbody>
       </table>
+    </section>
+    <!-- ============ PŘEHLEDY (režim správce) ============ -->
+    <section id="dashboard" class="dashboard" hidden aria-label="Přehledy">
+      <div class="dash-filters" aria-label="Filtry přehledu">
+        <div id="dPeriod" class="segmented" role="group" aria-label="Období"></div>
+        <div class="dash-nav">
+          <button id="dPrev" class="navbtn" type="button" aria-label="Předchozí období">
+            <svg width="16" height="16" viewBox="0 0 16 16" fill="none"><path d="M10 12.5L5.5 8 10 3.5" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg>
+          </button>
+          <button id="dPeriodLabel" class="dash-period" type="button" title="Zpět na aktuální období">–</button>
+          <button id="dNext" class="navbtn" type="button" aria-label="Další období">
+            <svg width="16" height="16" viewBox="0 0 16 16" fill="none"><path d="M6 3.5L10.5 8 6 12.5" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg>
+          </button>
+        </div>
+        <span class="dash-divider"></span>
+        <select id="dClient" class="filter-pill" aria-label="Klient"></select>
+        <select id="dJob" class="filter-pill" aria-label="Zakázka"></select>
+        <select id="dGrafik" class="filter-pill" aria-label="Grafik"></select>
+        <select id="dStatus" class="filter-pill" aria-label="Stav"></select>
+        <button id="dReset" class="pill-btn" type="button">Zrušit filtry</button>
+        <span class="filters-spacer"></span>
+        <div id="dSplit" class="segmented" role="group" aria-label="Zobrazení hodin">
+          <button type="button" data-v="0">Celkem</button>
+          <button type="button" data-v="1">Po grafikech</button>
+        </div>
+        <button id="dExport" class="pill-btn pill-icon" type="button" title="Export přehledu do Excelu">
+          <svg width="16" height="16" viewBox="0 0 20 20" fill="none"><rect x="2.75" y="3.75" width="14.5" height="12.5" rx="2.75" stroke="currentColor" stroke-width="1.6"/><path d="M2.75 8h14.5M2.75 12.1h14.5M7.75 8v8.25M12.25 8v8.25" stroke="currentColor" stroke-width="1.6"/></svg>
+          Export
+        </button>
+      </div>
+
+      <div class="kpis">
+        <div class="kpi kpi-hero"><span class="kpi-label">Vykázáno celkem</span><span class="kpi-value" id="kTotal">–</span><span class="kpi-sub" id="kTotalSub"></span></div>
+        <div class="kpi"><span class="kpi-label">Průměr</span><span class="kpi-value" id="kAvg">–</span><span class="kpi-sub" id="kAvgSub"></span></div>
+        <div class="kpi"><span class="kpi-label">Zakázky</span><span class="kpi-value" id="kJobs">–</span><span class="kpi-sub" id="kJobsSub"></span></div>
+        <div class="kpi"><span class="kpi-label">Klienti</span><span class="kpi-value" id="kClients">–</span><span class="kpi-sub" id="kClientsSub"></span></div>
+      </div>
+
+      <div class="dash-grid">
+        <section class="card card-wide">
+          <header class="card-head">
+            <div><h2 class="card-title">Hodiny v čase</h2><p class="card-sub" id="cTimeSub"></p></div>
+            <div id="dTimeView" class="segmented segmented-sm" role="group" aria-label="Zobrazení">
+              <button type="button" data-v="chart">Graf</button>
+              <button type="button" data-v="table">Tabulka</button>
+            </div>
+          </header>
+          <div class="legend" id="cTimeLegend"></div>
+          <div class="card-body" id="cTimeBody"></div>
+        </section>
+        <section class="card">
+          <header class="card-head"><div><h2 class="card-title">Podle grafiků</h2><p class="card-sub">kliknutím zfiltrujete</p></div></header>
+          <div class="card-body" id="cPeopleBody"></div>
+        </section>
+        <section class="card">
+          <header class="card-head"><div><h2 class="card-title">Podle klientů</h2><p class="card-sub">nejvíc hodin, kliknutím zfiltrujete</p></div></header>
+          <div class="legend" id="cClientsLegend"></div>
+          <div class="card-body" id="cClientsBody"></div>
+        </section>
+      </div>
+
+      <h2 class="dash-h">Grafici</h2>
+      <div class="people-cards" id="dPeople"></div>
+
+      <section class="card">
+        <header class="card-head"><div><h2 class="card-title">Zakázky</h2><p class="card-sub" id="cJobsSub"></p></div></header>
+        <div class="card-body" id="cJobsBody"></div>
+      </section>
     </section>
   </main>
 
@@ -357,6 +431,15 @@
       </div>
       <p id="userPassMsg" class="form-msg" style="display:none;"></p>
 
+      <p class="form-section">Správa</p>
+      <div class="form-list">
+        <label class="form-row form-row-switch">
+          <span class="form-row-label">Režim správce</span>
+          <input type="checkbox" id="adminModeToggle" class="switch" role="switch">
+        </label>
+      </div>
+      <p class="form-footnote">Zpřístupní Přehledy – výkazy a statistiky všech grafiků. Nastavení platí jen v tomto prohlížeči.</p>
+
       <div class="form-list form-list-spaced">
         <button id="btnUserLogout" class="form-row form-row-action is-destructive" type="button">Odhlásit se</button>
       </div>
@@ -367,5 +450,6 @@
 <script src="app.js"></script>
 <script src="auth.js"></script>
 <script src="ui.js"></script>
+<script src="dashboard.js"></script>
 </body>
 </html>

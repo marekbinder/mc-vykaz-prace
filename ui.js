@@ -470,16 +470,25 @@
 
   /* ---- formulář klienta (přidání i úprava) ---- */
   let editingClient = null;
-  const cf = {
-    name: () => $('#newClientName'), ico: () => $('#newClientIco'),
-    address: () => $('#newClientAddress'), contact: () => $('#newClientContact'),
+  // pole formuláře → sloupce tabulky client
+  const CF = {
+    ico: '#newClientIco', name: '#newClientName', dic: '#newClientDic', address: '#newClientAddress',
+    contact_person: '#newClientContact', contact_phone: '#newClientPhone', contact_email: '#newClientEmail',
   };
+  const field = (k) => $(CF[k]);
+
+  function aresMsg(text, kind) {
+    const el = $('#aresMsg');
+    if (!el) return;
+    el.hidden = !text;
+    el.textContent = text || '';
+    el.className = 'form-footnote' + (kind ? ` is-${kind}` : '');
+  }
+
   function openClientForm(c) {
     editingClient = c || null;
-    cf.name().value = c?.name || '';
-    cf.ico().value = c?.ico || '';
-    cf.address().value = c?.address || '';
-    cf.contact().value = c?.contact_person || '';
+    for (const k of Object.keys(CF)) field(k).value = (c && c[k]) || '';
+    aresMsg('');
     $('#mClientTitle').textContent = c ? 'Upravit klienta' : 'Nový klient';
     $('#addClientBtn').textContent = c ? 'Uložit' : 'Přidat';
     openModal('modalClient');
@@ -500,16 +509,73 @@
     return d[7] === check ? { ok: true, value: d.join('') } : { ok: false };
   }
 
+  /* ---- ARES (registr ekonomických subjektů, veřejné API s CORS) ---- */
+  const ARES_URL = 'https://ares.gov.cz/ekonomicke-subjekty-v-be/rest/ekonomicke-subjekty/';
+  let aresSeq = 0;
+  function aresAddress(d) {
+    const r = d.adresaDorucovaci;
+    const lines = r ? [r.radekAdresy1, r.radekAdresy2, r.radekAdresy3].filter(Boolean) : [];
+    return lines.length ? lines.join('\n') : (d.sidlo?.textovaAdresa || '');
+  }
+  // overwrite=true (tlačítko) přepíše název/DIČ/adresu, jinak jen doplní prázdná pole
+  async function aresLookup(overwrite) {
+    const ico = normalizeIco(field('ico').value);
+    if (!ico.ok || !ico.value) { aresMsg('Zadejte platné IČO (8 číslic).', 'err'); return; }
+    const seq = ++aresSeq;
+    const btn = $('#aresBtn');
+    btn.disabled = true; btn.textContent = 'Načítám…';
+    aresMsg('');
+    try {
+      const res = await fetch(ARES_URL + ico.value, { headers: { accept: 'application/json' } });
+      if (seq !== aresSeq) return;
+      if (res.status === 404) { aresMsg('Subjekt s tímto IČO v ARES není.', 'err'); return; }
+      if (!res.ok) throw new Error('HTTP ' + res.status);
+      const d = await res.json();
+      if (seq !== aresSeq) return;
+      field('ico').value = ico.value;
+      const put = (k, v) => { if (v && (overwrite || !field(k).value.trim())) field(k).value = v; };
+      put('name', d.obchodniJmeno);
+      put('dic', d.dic);
+      put('address', aresAddress(d));
+      aresMsg(`Načteno z ARES: ${d.obchodniJmeno || ico.value}`, 'ok');
+    } catch (e) {
+      if (seq === aresSeq) aresMsg('ARES se nepodařilo načíst. Údaje můžete vyplnit ručně.', 'err');
+    } finally {
+      if (seq === aresSeq) { btn.disabled = false; btn.textContent = 'Načíst z ARES'; }
+    }
+  }
+  $('#aresBtn')?.addEventListener('click', () => aresLookup(true));
+  field('ico')?.addEventListener('keydown', (e) => { if (e.key === 'Enter') { e.preventDefault(); aresLookup(true); } });
+  // po zadání platného IČO doplníme prázdná pole automaticky
+  let lastAutoIco = '';
+  field('ico')?.addEventListener('input', () => {
+    const ico = normalizeIco(field('ico').value);
+    if (ico.ok && ico.value && field('ico').value.replace(/\s+/g, '').length === 8 && ico.value !== lastAutoIco) {
+      lastAutoIco = ico.value;
+      aresLookup(false);
+    } else if (!ico.ok && field('ico').value.replace(/\s+/g, '').length >= 8) {
+      aresMsg('IČO nemá správnou kontrolní číslici.', 'err');
+    } else aresMsg('');
+  });
+
+  const EMAIL_RE = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
   async function saveClient() {
     if (typeof state === 'undefined' || !state.sb) return;
-    const name = cf.name().value.trim();
-    if (!name) { showErr('Zadej název klienta'); cf.name().focus(); return; }
-    const ico = normalizeIco(cf.ico().value);
-    if (!ico.ok) { showErr('IČO není platné – má mít 8 číslic se správnou kontrolní číslicí.'); cf.ico().focus(); return; }
+    const name = field('name').value.trim();
+    if (!name) { showErr('Zadej název klienta'); field('name').focus(); return; }
+    const ico = normalizeIco(field('ico').value);
+    if (!ico.ok) { showErr('IČO není platné – má mít 8 číslic se správnou kontrolní číslicí.'); field('ico').focus(); return; }
+    const email = field('contact_email').value.trim();
+    if (email && !EMAIL_RE.test(email)) { showErr('E-mail kontaktní osoby nevypadá správně.'); field('contact_email').focus(); return; }
+    const phone = field('contact_phone').value.trim();
+    if (phone && !/^\+?[\d\s()\/-]{6,}$/.test(phone)) { showErr('Telefon může obsahovat jen číslice, mezery a +.'); field('contact_phone').focus(); return; }
     const extra = {
       ico: ico.value,
-      address: cf.address().value.trim() || null,
-      contact_person: cf.contact().value.trim() || null,
+      dic: field('dic').value.replace(/\s+/g, '').toUpperCase() || null,
+      address: field('address').value.trim() || null,
+      contact_person: field('contact_person').value.trim() || null,
+      contact_phone: phone || null,
+      contact_email: email || null,
     };
     let payload;
     if (editingClient) payload = { name, ...extra };
@@ -526,7 +592,7 @@
     if (error) {
       const msg = String(error.message || '');
       if (error.code === 'PGRST204' || /column/i.test(msg))
-        return showErr('V databázi zatím chybí sloupce pro IČO, adresu a kontakt. Spusťte v Supabase skript db/2026-12-client-details.sql.');
+        return showErr('V databázi zatím chybí sloupce pro údaje klienta. Spusťte v Supabase skript db/2026-12-client-details.sql.');
       return showErr(msg);
     }
     closeModal('modalClient');
@@ -551,7 +617,7 @@
   // po přidání klienta app.js přegeneruje filtr klientů → obnovíme seznam
   const fClient = $('#filterClient');
   if (fClient) new MutationObserver(renderClientsList).observe(fClient, { childList: true });
-  ['#newClientName', '#newClientIco', '#newClientContact'].forEach(sel => $(sel)?.addEventListener('keydown', (e) => {
+  ['#newClientName', '#newClientDic', '#newClientContact', '#newClientPhone', '#newClientEmail'].forEach(sel => $(sel)?.addEventListener('keydown', (e) => {
     if (e.key === 'Enter') { e.preventDefault(); saveClient(); }
   }));
   $('#newJobName')?.addEventListener('keydown', (e) => {

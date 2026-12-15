@@ -63,7 +63,7 @@ async function ensureProfile(){
   const uid=state.session?.user?.id; if(!uid) return;
   await state.sb.from('app_user').upsert({id:uid, full_name: state.session.user.email, role:'admin'},{onConflict:'id'});
 }
-async function loadClients(){ const {data,error}=await state.sb.from('client').select('id,name').order('name'); if(error) showErr(error); return data||[]; }
+async function loadClients(){ const {data,error}=await state.sb.from('client').select('*').order('name'); if(error) showErr(error); return data||[]; }
 async function loadStatuses(){ const {data,error}=await state.sb.from('job_status').select('id,label').order('id'); if(error) showErr(error); return data||[]; }
 async function loadJobs(){
   const {data,error}=await state.sb.from('job')
@@ -467,13 +467,7 @@ function buildShellControls(){
   const jobStatusSel=document.getElementById('newJobStatus');
   if(jobStatusSel) jobStatusSel.innerHTML = state.statuses.map(s=>`<option value="${s.id}">${escapeHtml(s.label)}</option>`).join('');
 
-  document.getElementById('addClientBtn').onclick=async()=>{
-    const name=document.getElementById('newClientName').value.trim(); if(!name) return showErr('Zadej název klienta');
-    const {error}=await state.sb.from('client').insert({name}); if(error) return showErr(error.message);
-    document.getElementById('newClientName').value='';
-    document.getElementById('modalClient').style.display='none';
-    state.clients=await loadClients(); buildShellControls();
-  };
+  // přidání / úprava klienta: viz ui.js (saveClient)
 
   document.getElementById('addJobBtn').onclick=async()=>{
     const name=document.getElementById('newJobName').value.trim(); if(!name) return showErr('Zadej název zakázky');

@@ -23,7 +23,8 @@
     period: localStorage.getItem('vp.dash.period') || 'month',
     anchor: new Date(),
     client: 'ALL', job: 'ALL', grafik: 'ALL', status: 'ALL',
-    split: false,       // hodiny se nerozpadají po grafikech; grafika vybírá filtr
+    // Celkem = rozpad podle grafiků (barvy osob), vybraný grafik = jedna řada v jeho barvě
+    get split() { return this.grafik === 'ALL'; },
     timeView: 'chart',
     sort: { key: 'total', dir: -1 },
     entries: [], users: null, fetchedKey: null, loading: false,

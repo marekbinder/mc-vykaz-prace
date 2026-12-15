@@ -312,10 +312,6 @@
   });
 
   // akce v sidebaru
-  $('#navExport')?.addEventListener('click', () => {
-    if (typeof exportExcel === 'function') exportExcel();
-    if (isMobile()) toggleMobileSidebar(false);
-  });
   $('#navReport')?.addEventListener('click', () => {
     window.scrollTo({ top: 0, behavior: 'smooth' });
     if (isMobile()) toggleMobileSidebar(false);
@@ -440,30 +436,26 @@
     }
     for (const c of items) {
       const n = jobsCount(c.id);
+      const sub = [c.ico ? `IČO ${c.ico}` : '', c.contact_person || '', firstLine(c.address)].filter(Boolean).join(' · ');
       const row = document.createElement('div');
-      row.className = 'list-row';
+      row.className = 'list-row list-row-btn';
+      row.tabIndex = 0;
+      row.setAttribute('role', 'button');
       row.innerHTML = `
-        <span class="list-avatar">${escapeHtml(initialsOf(c.name))}</span>
-        <input class="list-name" value="" aria-label="Název klienta">
-        <span class="list-meta">${n} ${n === 1 ? 'zakázka' : (n >= 2 && n <= 4 ? 'zakázky' : 'zakázek')}</span>
+        <span class="list-avatar"></span>
+        <span class="list-text"><span class="list-title"></span><span class="list-sub"></span></span>
+        <span class="list-meta"></span>
         <button class="icon-btn danger" type="button" title="${n ? 'Klienta nelze smazat, má zakázky' : 'Smazat klienta'}" ${n ? 'disabled' : ''}>
           <svg width="16" height="16" viewBox="0 0 16 16" fill="none"><path d="M3 4h10M6 4V2.5a.5.5 0 01.5-.5h3a.5.5 0 01.5.5V4M6.5 7v5M9.5 7v5M4 4l.8 8.5a1 1 0 001 .9h4.4a1 1 0 001-.9L12 4" stroke="currentColor" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round"/></svg>
-        </button>`;
-      const inp = row.querySelector('.list-name');
-      inp.value = c.name;
-      const save = async () => {
-        const name = inp.value.trim();
-        if (!name) { inp.value = c.name; return; }
-        if (name === c.name) return;
-        const { error } = await state.sb.from('client').update({ name }).eq('id', c.id);
-        if (error) { showErr(error.message); inp.value = c.name; return; }
-        await reloadAfterClientChange();
-      };
-      inp.addEventListener('keydown', (e) => {
-        if (e.key === 'Enter') { e.preventDefault(); inp.blur(); }
-        if (e.key === 'Escape') { e.stopPropagation(); inp.value = c.name; inp.blur(); }
-      });
-      inp.addEventListener('blur', save);
+        </button>
+        <svg class="list-chevron" width="8" height="13" viewBox="0 0 8 13" fill="none"><path d="M1.5 1.5l5 5-5 5" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/></svg>`;
+      row.querySelector('.list-avatar').textContent = initialsOf(c.name);
+      row.querySelector('.list-title').textContent = c.name;
+      const subEl = row.querySelector('.list-sub');
+      if (sub) subEl.textContent = sub; else subEl.remove();
+      row.querySelector('.list-meta').textContent = `${n} ${n === 1 ? 'zakázka' : (n >= 2 && n <= 4 ? 'zakázky' : 'zakázek')}`;
+      row.addEventListener('click', (e) => { if (!e.target.closest('.icon-btn')) openClientForm(c); });
+      row.addEventListener('keydown', (e) => { if (e.key === 'Enter' && e.target === row) { e.preventDefault(); openClientForm(c); } });
       row.querySelector('.icon-btn').addEventListener('click', async () => {
         if (!confirm(`Opravdu smazat klienta „${c.name}“?`)) return;
         const { error } = await state.sb.from('client').delete().eq('id', c.id);
@@ -473,6 +465,75 @@
       clientList.appendChild(row);
     }
   }
+
+  const firstLine = (s) => (s || '').split(/\r?\n/)[0].trim();
+
+  /* ---- formulář klienta (přidání i úprava) ---- */
+  let editingClient = null;
+  const cf = {
+    name: () => $('#newClientName'), ico: () => $('#newClientIco'),
+    address: () => $('#newClientAddress'), contact: () => $('#newClientContact'),
+  };
+  function openClientForm(c) {
+    editingClient = c || null;
+    cf.name().value = c?.name || '';
+    cf.ico().value = c?.ico || '';
+    cf.address().value = c?.address || '';
+    cf.contact().value = c?.contact_person || '';
+    $('#mClientTitle').textContent = c ? 'Upravit klienta' : 'Nový klient';
+    $('#addClientBtn').textContent = c ? 'Uložit' : 'Přidat';
+    openModal('modalClient');
+  }
+  // tlačítka „Přidat klienta“ otevírají prázdný formulář (modal otevře obecný handler)
+  document.addEventListener('click', (e) => {
+    if (e.target.closest('[data-open="modalClient"]')) openClientForm(null);
+  }, true);
+
+  // české IČO: 8 číslic, poslední je kontrolní (mod 11)
+  function normalizeIco(raw) {
+    const v = (raw || '').replace(/\s+/g, '');
+    if (!v) return { ok: true, value: null };
+    if (!/^\d{1,8}$/.test(v)) return { ok: false };
+    const d = v.padStart(8, '0').split('').map(Number);
+    let sum = 0; for (let i = 0; i < 7; i++) sum += d[i] * (8 - i);
+    const r = sum % 11, check = r === 0 ? 1 : r === 1 ? 0 : 11 - r;
+    return d[7] === check ? { ok: true, value: d.join('') } : { ok: false };
+  }
+
+  async function saveClient() {
+    if (typeof state === 'undefined' || !state.sb) return;
+    const name = cf.name().value.trim();
+    if (!name) { showErr('Zadej název klienta'); cf.name().focus(); return; }
+    const ico = normalizeIco(cf.ico().value);
+    if (!ico.ok) { showErr('IČO není platné – má mít 8 číslic se správnou kontrolní číslicí.'); cf.ico().focus(); return; }
+    const extra = {
+      ico: ico.value,
+      address: cf.address().value.trim() || null,
+      contact_person: cf.contact().value.trim() || null,
+    };
+    let payload;
+    if (editingClient) payload = { name, ...extra };
+    else { // nový klient: posíláme jen vyplněné údaje
+      payload = { name };
+      for (const [k, v] of Object.entries(extra)) if (v) payload[k] = v;
+    }
+    const btn = $('#addClientBtn'); btn.disabled = true;
+    const q = editingClient
+      ? state.sb.from('client').update(payload).eq('id', editingClient.id)
+      : state.sb.from('client').insert(payload);
+    const { error } = await q;
+    btn.disabled = false;
+    if (error) {
+      const msg = String(error.message || '');
+      if (error.code === 'PGRST204' || /column/i.test(msg))
+        return showErr('V databázi zatím chybí sloupce pro IČO, adresu a kontakt. Spusťte v Supabase skript db/2026-12-client-details.sql.');
+      return showErr(msg);
+    }
+    closeModal('modalClient');
+    editingClient = null;
+    await reloadAfterClientChange();
+  }
+  $('#addClientBtn')?.addEventListener('click', saveClient);
 
   async function reloadAfterClientChange() {
     state.clients = await loadClients();
@@ -490,9 +551,9 @@
   // po přidání klienta app.js přegeneruje filtr klientů → obnovíme seznam
   const fClient = $('#filterClient');
   if (fClient) new MutationObserver(renderClientsList).observe(fClient, { childList: true });
-  $('#newClientName')?.addEventListener('keydown', (e) => {
-    if (e.key === 'Enter') { e.preventDefault(); $('#addClientBtn')?.click(); }
-  });
+  ['#newClientName', '#newClientIco', '#newClientContact'].forEach(sel => $(sel)?.addEventListener('keydown', (e) => {
+    if (e.key === 'Enter') { e.preventDefault(); saveClient(); }
+  }));
   $('#newJobName')?.addEventListener('keydown', (e) => {
     if (e.key === 'Enter') { e.preventDefault(); $('#addJobBtn')?.click(); }
   });
@@ -500,5 +561,5 @@
   /* =========================================================
      EXPORT pro app.js
      ========================================================= */
-  window.UI = { placeMenu, closeSelect, closeAllMenus, openModal, closeModal, renderClientsList };
+  window.UI = { placeMenu, closeSelect, closeAllMenus, openModal, closeModal, renderClientsList, openClientForm };
 })();

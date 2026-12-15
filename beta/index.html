@@ -338,27 +338,44 @@
       <button id="addClientBtn" class="lg lg-capsule lg-prominent">Přidat</button>
     </div>
     <div class="modal-body">
+<p class="form-section">Firma</p>
       <div class="form-list">
+        <div class="form-row">
+          <label class="form-row-label" for="newClientIco">IČO</label>
+          <input id="newClientIco" class="form-input" placeholder="8 číslic" inputmode="numeric" maxlength="12" autocomplete="off"/>
+          <button id="aresBtn" class="form-row-btn" type="button" title="Doplnit název, DIČ a adresu z registru ARES">Načíst z ARES</button>
+        </div>
         <label class="form-row">
           <span class="form-row-label">Název</span>
           <input id="newClientName" class="form-input" placeholder="např. Acme Corp" autocomplete="off"/>
         </label>
         <label class="form-row">
-          <span class="form-row-label">IČO</span>
-          <input id="newClientIco" class="form-input" placeholder="8 číslic" inputmode="numeric" maxlength="12" autocomplete="off"/>
+          <span class="form-row-label">DIČ</span>
+          <input id="newClientDic" class="form-input" placeholder="CZ…" autocomplete="off"/>
         </label>
-      </div>
-      <div class="form-list form-list-spaced">
         <label class="form-row form-row-top">
           <span class="form-row-label">Adresa</span>
           <textarea id="newClientAddress" class="form-input form-textarea" rows="3" placeholder="Ulice a číslo&#10;PSČ Město" autocomplete="off"></textarea>
         </label>
+      </div>
+      <p class="form-footnote" id="aresMsg" hidden></p>
+
+      <p class="form-section">Kontaktní osoba</p>
+      <div class="form-list">
         <label class="form-row">
-          <span class="form-row-label">Kontakt</span>
-          <input id="newClientContact" class="form-input" placeholder="Kontaktní osoba" autocomplete="off"/>
+          <span class="form-row-label">Jméno</span>
+          <input id="newClientContact" class="form-input" placeholder="Jméno a příjmení" autocomplete="off"/>
+        </label>
+        <label class="form-row">
+          <span class="form-row-label">Telefon</span>
+          <input id="newClientPhone" class="form-input" type="tel" placeholder="+420 …" autocomplete="off"/>
+        </label>
+        <label class="form-row">
+          <span class="form-row-label">E-mail</span>
+          <input id="newClientEmail" class="form-input" type="email" placeholder="jmeno@firma.cz" autocomplete="off"/>
         </label>
       </div>
-      <p class="form-footnote" id="clientFormNote">IČO, adresa a kontakt jsou nepovinné. Klienta pak najdete v nabídce při zakládání zakázky.</p>
+      <p class="form-footnote">Povinný je jen název. Po zadání IČO se údaje firmy doplní z ARES.</p>
     </div>
   </div>
 </div>

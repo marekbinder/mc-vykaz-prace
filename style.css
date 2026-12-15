@@ -754,6 +754,9 @@ tfoot { display: none; }
 }
 .form-row .form-input::placeholder { color: var(--label-3); }
 .form-row .form-input[readonly] { color: var(--label-2); }
+.form-row-top { align-items: flex-start; }
+.form-row-top .form-row-label { padding-top: 13px; }
+.form-row .form-textarea { height: auto; min-height: 68px; padding: 12px 8px; resize: vertical; font: inherit; font-size: 15px; line-height: 1.35; }
 .form-row .gs-trigger.form-select {
   margin-left: auto; height: 32px; max-width: 70%;
   background: transparent; font-size: 15px; color: var(--label-2);
@@ -828,6 +831,11 @@ tfoot { display: none; }
   border: 0; border-radius: var(--r-ctl); background: transparent;
   font-size: 15px; color: var(--label);
 }
+.list-row-btn { cursor: pointer; }
+.list-text { flex: 1; min-width: 0; display: flex; flex-direction: column; gap: 1px; padding: 8px 0; }
+.list-title { font-size: 15px; color: var(--label); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.list-sub { font-size: 12.5px; color: var(--label-2); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.list-chevron { flex: none; color: var(--label-3); }
 .list-name:focus { background: var(--fill-2); box-shadow: 0 0 0 3px color-mix(in srgb, var(--accent) 40%, transparent); }
 .list-meta { flex: none; font-size: 13px; color: var(--label-2); font-variant-numeric: tabular-nums; }
 .list-empty { padding: 28px; text-align: center; color: var(--label-2); font-size: 14px; }
